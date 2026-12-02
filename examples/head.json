@@ -1,0 +1,11 @@
+{
+  "enabled": true,
+  "duration": 4,
+  "content": {
+    "kind": "card",
+    "title": "Ship the update, clearly.",
+    "subtitle": "Product demo · August release",
+    "align": "center"
+  },
+  "script": "Here is what changed in this release."
+}

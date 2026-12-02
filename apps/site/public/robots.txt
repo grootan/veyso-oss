@@ -1,0 +1,59 @@
+# veyso.io
+#
+# This file did not exist until now, and its absence was not quiet: nginx falls
+# through to index.html for anything it cannot serve, so a crawler asking for
+# crawl rules was handed the marketing page with `content-type: text/html`.
+# A real file wins, because `try_files $uri` finds it before the fallback.
+#
+# Everything on this host is public marketing. The application is a different
+# host, which this file says nothing about.
+
+User-agent: *
+Allow: /
+
+# Answer engines, named rather than left to the wildcard above.
+#
+# A crawler that finds its own User-agent group ignores the `*` group entirely,
+# so naming one and saying Allow is not redundant — it is what stops a future
+# blanket rule from quietly excluding it. Veyso wants to be quotable: being
+# named in an answer about turning recordings into demos is the whole point of
+# describing the product carefully in the first place.
+#
+# Split by what each one does, because they are not the same decision. The
+# first group reads pages to answer a question somebody is asking right now.
+
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: ChatGPT-User
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: Perplexity-User
+Allow: /
+
+User-agent: Claude-User
+Allow: /
+
+# The second group crawls to build and ground models. Allowed on the same
+# reasoning — a model that has never read this site cannot recommend it — but
+# it is the group to revisit if that reasoning ever changes.
+
+User-agent: GPTBot
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: Google-Extended
+Allow: /
+
+User-agent: Applebot-Extended
+Allow: /
+
+User-agent: CCBot
+Allow: /
+
+Sitemap: https://veyso.io/sitemap.xml

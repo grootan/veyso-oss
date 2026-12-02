@@ -1,0 +1,33 @@
+<!--
+  Veyso mark — the master artwork, rendered to PNG by scripts/build-icons.sh.
+
+  The brand mark itself: the ember ground with a white disc struck out of it.
+  Measured from the supplied artwork rather than eyeballed — the disc is 26.5%
+  of the tile in radius, dead centre, and the ground is the brand orange exactly
+  (#ff6900), because on a logo the colour is the thing being identified.
+
+  Two departures from the supplied PNG, both about where this file is actually
+  used rather than about the mark:
+
+  * The corners are rounded to the same 21.9% the tile has always used. Chrome
+    does not mask extension icons, so a hard square sits in the toolbar and the
+    store grid with a harder edge than everything beside it.
+  * No hairline edge any more. The old tile was white and needed a boundary to
+    exist on a light toolbar; an ember tile carries its own.
+
+  Drawn at 128 and used for 48 as well. The 16px toolbar icon has its own file:
+  the shadow below is under a pixel there and turns into a dirty edge.
+-->
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <defs>
+    <!-- The lift under the disc, as the artwork has it: down and to the left,
+         about 1.5% of the tile, soft. Small enough to read as a light source
+         rather than as a second shape. -->
+    <filter id="lift" x="-25%" y="-25%" width="150%" height="150%">
+      <feDropShadow dx="-1.8" dy="1.5" stdDeviation="2.2" flood-color="#4c1f00" flood-opacity="0.42" />
+    </filter>
+  </defs>
+
+  <rect width="128" height="128" rx="28" fill="#ff6900" />
+  <circle cx="64" cy="64" r="34" fill="#ffffff" filter="url(#lift)" />
+</svg>

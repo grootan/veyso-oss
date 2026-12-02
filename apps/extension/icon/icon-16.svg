@@ -1,0 +1,16 @@
+<!--
+  The 16px toolbar icon.
+
+  Its own drawing rather than a scaled-down master, for one reason: the master's
+  drop shadow is a third of a pixel here, and a third of a pixel of dark brown
+  is not a shadow, it is a smudge along one edge of the disc that reads as a
+  rendering fault. Flat is honest at this size.
+
+  The disc keeps the master's proportion (26.5% of the tile) rather than growing
+  to fill the space. At 16px the ring of ember around it is what says "Veyso"
+  in a crowded toolbar; a bigger disc would leave a rim and read as a ring.
+-->
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16">
+  <rect width="16" height="16" rx="3.5" fill="#ff6900" />
+  <circle cx="8" cy="8" r="4.25" fill="#ffffff" />
+</svg>

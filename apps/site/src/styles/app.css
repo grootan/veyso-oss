@@ -1,0 +1,2698 @@
+@import "./tokens.css";
+
+/* Everything below is the component layer: the reset, each section, and
+   every @keyframes. Kept as plain CSS because the animations are driven
+   by an .is-playing class and read the tokens by name. */
+
+/* ============================================================
+   2 · RESET + BASE
+   overflow-x: clip (not hidden) — hidden would break position:sticky.
+   ============================================================ */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+html {
+  overflow-x: clip;
+  -webkit-text-size-adjust: 100%;
+  scroll-behavior: smooth;
+}
+body {
+  overflow-x: clip;
+}
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+body {
+  margin: 0;
+  background: var(--color-paper);
+  color: var(--color-ink-2);
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: var(--text-base);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+h1,
+h2,
+h3 {
+  color: var(--color-ink);
+  font-weight: 700;
+  line-height: 1.08;
+  letter-spacing: -0.028em;
+  margin: 0;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+h1 {
+  font-size: var(--text-display);
+}
+h2 {
+  font-size: clamp(1.85rem, 2.6vw + 0.6rem, var(--text-3xl));
+}
+h3 {
+  font-size: var(--text-lg);
+  letter-spacing: -0.02em;
+}
+p {
+  margin: 0;
+}
+a {
+  color: inherit;
+}
+img,
+svg,
+video {
+  max-width: 100%;
+  display: block;
+}
+ul,
+ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 3px;
+  border-radius: 3px;
+}
+
+.wrap {
+  width: 100%;
+  max-width: var(--maxw);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+.section {
+  padding-block: clamp(3.5rem, 8vw, var(--space-3xl));
+}
+.rule-top {
+  border-top: 1px solid var(--color-rule-soft);
+}
+.lede {
+  font-size: var(--text-md);
+  color: var(--color-ink-3);
+  max-width: var(--measure);
+}
+.tnum {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Skip link — keyboard users land on content, not the nav pill. */
+/* Visually hidden but announced — for information carried only by a
+   decorative element. */
+.vh {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.skip {
+  position: absolute;
+  left: var(--space-md);
+  top: -100px;
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  padding: var(--space-sm) var(--space-md);
+  border-radius: var(--radius-sm);
+  font-weight: 500;
+  z-index: var(--z-modal);
+  transition: top var(--dur-micro) var(--ease-out);
+}
+.skip:focus {
+  top: var(--space-md);
+}
+
+/* ============================================================
+   3 · BUTTONS  —  labels never wrap (gate 59), targets ≥44px
+   ============================================================ */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-xs);
+  min-height: 48px;
+  padding: 0 var(--space-lg);
+  font-family: inherit;
+  font-size: var(--text-base);
+  font-weight: 500;
+  white-space: nowrap;
+  text-decoration: none;
+  cursor: pointer;
+  border-radius: var(--radius-pill);
+  border: 1px solid transparent;
+  transition:
+    transform var(--dur-micro) var(--ease-out),
+    background-color var(--dur-micro) var(--ease-out),
+    border-color var(--dur-micro) var(--ease-out);
+}
+.btn--primary {
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  font-weight: 700;
+}
+.btn--primary:hover,
+.btn--primary.is-hover {
+  background: var(--color-accent-h);
+}
+.btn--primary:active {
+  transform: translateY(1px);
+}
+.btn--ghost {
+  background: transparent;
+  color: var(--color-ink);
+  border-color: var(--color-rule);
+}
+.btn--ghost:hover {
+  border-color: var(--color-ink-4);
+  background: var(--color-paper-2);
+}
+.btn--ghost:active {
+  transform: translateY(1px);
+}
+.btn--lg {
+  min-height: 54px;
+  padding: 0 var(--space-xl);
+  font-size: var(--text-md);
+}
+.btn[disabled] {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* Secondary actions are text links, never competing buttons (principle 4). */
+.tlink {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2xs);
+  min-height: 44px;
+  color: var(--color-ink-3);
+  text-decoration: none;
+  font-weight: 500;
+  white-space: nowrap;
+  border-bottom: 1px solid transparent;
+  transition: color var(--dur-micro) var(--ease-out);
+}
+.tlink:hover {
+  color: var(--color-ink);
+}
+
+/* The same shape as a text link, without being one. A route that is not open
+   yet should sit where it will sit, so the page does not rearrange when it
+   opens — but nothing about it should invite a press. */
+.tlink--soon {
+  cursor: default;
+  color: var(--color-ink-4);
+}
+.tlink--soon:hover {
+  color: var(--color-ink-4);
+}
+
+/* ============================================================
+   4 · NAV  —  N5 floating pill, detached from the edges
+   ============================================================ */
+.nav {
+  position: sticky;
+  top: 0;
+  z-index: var(--z-sticky);
+  padding: var(--space-sm) var(--gutter);
+  background: color-mix(in oklab, var(--color-paper) 86%, transparent);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid transparent;
+  transition: border-color var(--dur-short) var(--ease-out);
+}
+.nav.is-stuck {
+  border-bottom-color: var(--color-rule-soft);
+}
+.nav__inner {
+  max-width: var(--maxw);
+  margin-inline: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+}
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  min-height: 44px;
+  font-weight: 700;
+  font-size: var(--text-md);
+  letter-spacing: -0.03em;
+  color: var(--color-ink);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.brand__mark {
+  width: 22px;
+  height: 22px;
+  flex: none;
+}
+.nav__rail {
+  display: none;
+  align-items: center;
+  gap: var(--space-lg);
+}
+.nav__link {
+  color: var(--color-ink-3);
+  text-decoration: none;
+  font-size: var(--text-sm);
+  font-weight: 500;
+  white-space: nowrap;
+  padding-block: var(--space-sm);
+  transition: color var(--dur-micro) var(--ease-out);
+}
+.nav__link:hover {
+  color: var(--color-ink);
+}
+.nav__link--wide {
+  display: none;
+}
+@media (min-width: 72rem) {
+  .nav__link--wide {
+    display: inline;
+  }
+}
+.nav__end {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+}
+.nav .btn {
+  min-height: 44px;
+  padding: 0 var(--space-md);
+  font-size: var(--text-sm);
+}
+@media (min-width: 60rem) {
+  .nav__rail {
+    display: flex;
+  }
+}
+
+/* ============================================================
+   5 · HERO  —  H2 split diptych. Copy left, proof right.
+   Not a 100vh centred block; it is the height of its content.
+   ============================================================ */
+.hero {
+  padding-block: clamp(2.5rem, 7vw, 5.5rem) clamp(1.75rem, 4vw, 2.75rem);
+}
+
+/* ---- the demo band -----------------------------------------------------
+   Full page width rather than a hero column: at 1200px the stage is roughly
+   2.4x the area it had beside the copy, which is the point of moving it. */
+.compare {
+  padding-bottom: clamp(3rem, 7vw, 5rem);
+}
+/* One column. The before/after moved out to its own full-width band below,
+   so there is no second column to balance against. */
+.hero__lead {
+  max-width: 44rem;
+}
+.hero__for {
+  display: inline-block;
+  margin-bottom: var(--space-md);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  color: var(--color-ink-3);
+  border-left: 2px solid var(--color-accent);
+  padding-left: var(--space-sm);
+}
+/* Looser than the 1.08 the other headings use. The accent block paints over the
+   full inline box — 1.358em, set by Space Grotesk's ascent and descent, not by
+   line-height — so at 1.08 the block reached 17px above the line box and closed
+   the gap under "Product videos." Leading is the only lever that moves it: an
+   inline element ignores vertical margin, and shrinking the paint area instead
+   would clip descenders on the variants that have them ("Skip the edit."). */
+.hero h1 {
+  margin-bottom: var(--space-lg);
+  max-width: 18ch;
+  text-wrap: balance;
+  line-height: 1.3;
+}
+/* The second sentence, set in the brand orange.
+   `box-decoration-break: clone` is what makes this survive a wrap: without it a
+   span breaking across two lines gets one continuous box with padding only at
+   the outer ends, so the second line sits flush against the text. With it each
+   line carries its own padded block. */
+.hero__mark {
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  padding: 0.04em 0.18em;
+  /* Pull the block back by its own padding so the painted edge lines up with
+     the line above rather than sitting proud of it. */
+  margin-left: -0.18em;
+  border-radius: var(--radius-sm);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+.hero__sub {
+  font-size: var(--text-md);
+  color: var(--color-ink-2);
+  max-width: 46ch;
+  margin-bottom: var(--space-xl);
+  text-wrap: balance;
+}
+.hero__cta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-md);
+}
+.hero__risk {
+  margin-top: var(--space-md);
+  font-size: var(--text-sm);
+  color: var(--color-ink-4);
+}
+
+/* ============================================================
+   5b · BEFORE / AFTER SLIDER
+   The control is a real <input type="range">, not a div with drag
+   handlers: that gives keyboard, touch and screen-reader support for
+   free, and it is the one element users already know how to operate.
+   ============================================================ */
+.ba {
+  display: grid;
+  gap: var(--space-md);
+  margin: 0;
+}
+.ba__stage {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-md);
+  background: var(--color-paper-3);
+}
+.ba__pane {
+  position: absolute;
+  inset: 0;
+}
+.ba__vid {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  background: transparent;
+}
+/* The two panes clip against each other. The raw side shows from the left
+   edge up to the handle; the finished side shows from the handle to the right.
+   Because each label lives INSIDE its pane, the wipe takes the label with it —
+   drag all the way over and the label for the hidden side goes too, instead of
+   floating above content that is no longer there. */
+.ba__pane--after {
+  background: var(--color-paper);
+  clip-path: inset(0 0 0 var(--pos, 50%));
+}
+.ba__pane--before {
+  background: var(--color-paper-2);
+  clip-path: inset(0 calc(100% - var(--pos, 50%)) 0 0);
+}
+.ba__tag {
+  position: absolute;
+  top: var(--space-sm);
+  z-index: var(--z-raised);
+  transition: opacity var(--dur-micro) var(--ease-out);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 3px var(--space-xs);
+  border-radius: var(--radius-sm);
+  background: var(--color-paper);
+  border: 1px solid var(--color-rule);
+  color: var(--color-ink-3);
+}
+.ba__tag--l {
+  left: var(--space-sm);
+}
+/* Once a side is too narrow to hold its label, the label goes rather than
+   being sliced in half — a cut-through pill reads as a bug, not a wipe. */
+.ba__tag.is-out {
+  opacity: 0;
+}
+/* The finished side is the claim, so its tag is the filled one. */
+.ba__tag--r {
+  right: var(--space-sm);
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+  color: var(--color-on-accent);
+  font-weight: 700;
+}
+.ba__line {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: var(--pos, 50%);
+  width: 2px;
+  background: var(--color-accent);
+  pointer-events: none;
+  transform: translateX(-1px);
+}
+.ba__grip {
+  position: absolute;
+  top: 50%;
+  left: var(--pos, 50%);
+  width: 44px;
+  height: 44px;
+  margin: -22px 0 0 -22px;
+  border-radius: var(--radius-pill);
+  background: var(--color-accent);
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  color: var(--color-on-accent);
+  font-size: var(--text-sm);
+  font-weight: 700;
+  box-shadow: 0 1px 2px rgba(16, 21, 28, 0.18);
+}
+/* The range sits over the whole stage, invisible but operable. */
+.ba__range {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  opacity: 0;
+  cursor: ew-resize;
+  -webkit-appearance: none;
+  appearance: none;
+  background: transparent;
+}
+.ba__range:focus-visible ~ .ba__grip {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 3px;
+}
+/* Later in the DOM than .ba__range, so a press lands on the button rather than
+   dragging the wipe underneath it. */
+.ba__controls {
+  position: absolute;
+  left: var(--space-sm);
+  bottom: var(--space-sm);
+  z-index: var(--z-raised);
+  display: flex;
+  gap: var(--space-xs);
+}
+.ba__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-xs);
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 var(--space-sm);
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-pill);
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font: inherit;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  line-height: 1;
+  cursor: pointer;
+  white-space: nowrap;
+  box-shadow: 0 1px 3px rgba(16, 21, 28, 0.16);
+  transition:
+    background var(--dur-micro) var(--ease-out),
+    border-color var(--dur-micro) var(--ease-out);
+}
+.ba__btn:hover {
+  background: var(--color-paper-2);
+  border-color: var(--color-ink-4);
+}
+.ba__btn:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+.ba__btn--wide[aria-pressed="true"] {
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+  color: var(--color-on-accent);
+}
+@media (max-width: 30rem) {
+  /* Shorter label rather than a wrapped one: a two-line control is a bug. */
+  .ba__btn {
+    font-size: var(--text-xs);
+    padding: 0 var(--space-xs);
+  }
+  /* At 375px a half-width pane is ~169px and the tag was ~150px, so the
+     "too narrow, drop the label" rule fired at rest and left the raw side
+     unnamed — the one place the comparison most needs naming. Tightened so
+     both tags hold at the default position. */
+  .ba__tag {
+    font-size: 9px;
+    letter-spacing: 0.05em;
+    padding: 2px 5px;
+  }
+}
+
+/* Three figures, read left to right as the story: what went in, what came out,
+   what it cost. The cost is the one that is hard to believe, so it is the one
+   that carries the accent. */
+.ba__facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-md) clamp(1.75rem, 5vw, 3.5rem);
+  margin: 0;
+  padding: 0;
+}
+.ba__fact {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 2px;
+}
+.ba__fact-v {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.5rem, 3.4vw, 2.125rem);
+  font-weight: 700;
+  line-height: 1;
+  color: var(--color-ink);
+}
+.ba__fact-k {
+  font-size: var(--text-xs);
+  font-weight: 500;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--color-ink-3);
+}
+/* --color-accent is 2.89:1 on white — a fill colour, not a text colour. The
+   -text step is the one that clears 4.5:1. */
+.ba__fact--cost .ba__fact-v {
+  color: var(--color-accent-text);
+}
+.ba__fact--cost .ba__fact-k {
+  color: var(--color-ink-2);
+}
+
+.ba__note {
+  font-size: var(--text-sm);
+  color: var(--color-ink-3);
+  max-width: 78ch;
+}
+.ba__note b {
+  color: var(--color-ink);
+  font-weight: 700;
+}
+
+/* ============================================================
+   8 · STAGES  —  Narrative Workflow, three ordinal steps.
+   Each step is a card so the column does not empty out below the
+   heading. The numeral does the filling; label stacks above the
+   heading in the same column, never a tag-left/header-right split.
+   ============================================================ */
+.stages {
+  display: grid;
+  gap: var(--space-lg);
+  margin-top: var(--space-xl);
+}
+.stage {
+  display: grid;
+  gap: var(--space-lg);
+  padding: clamp(1.5rem, 3.5vw, 2.75rem);
+  background: var(--color-paper-2);
+  border: 1px solid var(--color-rule-soft);
+  border-radius: var(--radius-md);
+}
+@media (min-width: 60rem) {
+  .stage {
+    grid-template-columns: 0.85fr 1.15fr;
+    gap: clamp(2rem, 5vw, 4rem);
+    align-items: start;
+  }
+}
+.stage__num {
+  font-size: clamp(3rem, 5vw + 1rem, 4.5rem);
+  font-weight: 700;
+  line-height: 0.9;
+  letter-spacing: -0.05em;
+  color: var(--color-rule);
+  margin-bottom: var(--space-md);
+}
+.stage__no {
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  color: var(--color-accent-text);
+  margin-bottom: var(--space-sm);
+}
+.stage__body {
+  display: grid;
+  gap: var(--space-md);
+  align-content: start;
+}
+/* With the supporting copy gone the heading is the whole column — sized up,
+   and given room to breathe under the label. */
+.stage h3 {
+  font-size: clamp(1.5rem, 1.1vw + 1.15rem, 1.9rem);
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+  max-width: 20ch;
+}
+.stage__body .stage__num,
+.stage__body .stage__no,
+.stage__body h3 {
+  margin-bottom: 0;
+}
+
+/* The right-hand element of each card: a clip for the visual steps, a panel
+   for the one whose value is invisible. */
+.stage__media {
+  position: relative;
+  margin: 0;
+  aspect-ratio: 16 / 9;
+  display: grid;
+  place-items: center;
+  padding: var(--space-lg);
+  background: var(--color-paper-3);
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+.stage__media video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  background: transparent;
+}
+/* ── The two step animations ──────────────────────────────────────────
+   Built in CSS rather than shipped as files: the same 3 seconds is 0 KB
+   here against ~944 KB as a GIF, stays sharp at any density, and reads
+   from the live tokens. They play ONCE on entering the viewport rather
+   than looping — a permanent loop in a card pulls the eye off the copy.
+   Both are the honest diagram the page already uses, not drawn product UI.
+   ------------------------------------------------------------------- */
+.viz {
+  width: 100%;
+  display: grid;
+  gap: var(--space-sm);
+  transition: opacity var(--dur-short) var(--ease-in-out);
+}
+[data-viz].is-resetting .viz {
+  opacity: 0;
+}
+.viz__label {
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-ink-4);
+}
+.viz__t {
+  font-variant-numeric: tabular-nums;
+}
+/* Both label states occupy the same row; the cut swaps between them so the
+   strip is never showing the finished length under the original one. */
+.viz__labels {
+  display: grid;
+}
+.viz__labels > * {
+  grid-area: 1 / 1;
+}
+.viz__label--b {
+  opacity: 0;
+}
+.is-playing .viz__label--a {
+  animation: viz-out 0.4s var(--ease-in-out) 2.35s forwards;
+}
+.is-playing .viz__label--b {
+  animation: viz-in 0.4s var(--ease-in-out) 2.5s forwards;
+}
+@keyframes viz-out {
+  to {
+    opacity: 0;
+  }
+}
+
+/* 01 · the two ways in. Deliberately unlabelled beyond the two routes —
+   naming buttons that get clicked would mean inventing product surface. */
+.route {
+  display: grid;
+  gap: var(--space-2xs);
+}
+.route__k {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--color-ink-3);
+}
+.route__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex: none;
+  background: var(--color-accent);
+}
+.is-playing .route__dot,
+.is-playing .rec__live {
+  animation: rec-blink 0.75s steps(1, end) 3 forwards;
+}
+@keyframes rec-blink {
+  0%,
+  49% {
+    opacity: 1;
+  }
+  50%,
+  100% {
+    opacity: 0.25;
+  }
+}
+.route__bar {
+  display: block;
+  height: 10px;
+  border-radius: 5px;
+  background: var(--color-paper);
+  border: 1px solid var(--color-rule);
+  overflow: hidden;
+}
+.route__fill {
+  display: block;
+  height: 100%;
+  border-radius: 5px;
+  background: var(--color-accent);
+  transform: scaleX(0);
+  transform-origin: left center;
+}
+.is-playing .route__fill--rec {
+  animation: route-fill 1.5s var(--ease-out) 0.35s forwards;
+}
+.is-playing .route__fill--up {
+  animation: route-fill 0.7s var(--ease-out) 1.6s forwards;
+}
+@keyframes route-fill {
+  to {
+    transform: scaleX(1);
+  }
+}
+.route__or {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--color-ink-4);
+  text-align: center;
+  padding-block: var(--space-2xs);
+}
+
+/* 02 · the cut. Columns interpolate from the full take to the finished
+   one, which is the same technique as the FAQ accordion's rows. */
+.cut__track {
+  display: grid;
+  grid-template-columns: 7fr 9fr 5fr 6fr 8fr 11fr 4fr;
+  gap: 3px;
+  height: 54px;
+  padding: 5px;
+  background: var(--color-paper);
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-sm);
+}
+.is-playing .cut__track {
+  animation: cut-collapse 2.6s var(--ease-in-out) 0.35s forwards;
+}
+@keyframes cut-collapse {
+  0%,
+  28% {
+    grid-template-columns: 7fr 9fr 5fr 6fr 8fr 11fr 4fr;
+  }
+  100% {
+    grid-template-columns: 7fr 0fr 5fr 0fr 8fr 0fr 4fr;
+  }
+}
+.cut__seg {
+  border-radius: 2px;
+  min-width: 0;
+}
+.cut__seg--keep {
+  background: var(--color-paper-3);
+  border-top: 2px solid var(--color-ink-4);
+}
+.cut__seg--dead {
+  border-top: 2px solid var(--color-rule);
+  background: repeating-linear-gradient(
+    135deg,
+    transparent 0 5px,
+    color-mix(in oklab, var(--color-ink-4) 38%, transparent) 5px 6px
+  );
+}
+.is-playing .cut__seg--dead {
+  animation: cut-fade 2.6s var(--ease-in-out) 0.35s forwards;
+}
+@keyframes cut-fade {
+  0%,
+  24% {
+    opacity: 1;
+  }
+  70%,
+  100% {
+    opacity: 0;
+  }
+}
+.is-playing .cut__seg--keep {
+  animation: cut-mark 2.6s var(--ease-in-out) 0.35s forwards;
+}
+@keyframes cut-mark {
+  0%,
+  60% {
+    border-top-color: var(--color-ink-4);
+  }
+  100% {
+    border-top-color: var(--color-accent);
+  }
+}
+.cut__out {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--color-ink-4);
+  opacity: 0;
+}
+.is-playing .cut__out {
+  animation: viz-in 0.5s var(--ease-out) 2.5s forwards;
+}
+@keyframes viz-in {
+  to {
+    opacity: 1;
+  }
+}
+
+/* 03 · the narration laid over the cut. transform only. */
+.wave {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  height: 54px;
+  padding: 0 var(--space-xs);
+}
+.wave i {
+  flex: 1;
+  min-width: 0;
+  background: var(--color-accent);
+  border-radius: 1px;
+  transform: scaleY(0.06);
+  transform-origin: center;
+  height: 100%;
+}
+.is-playing .wave i {
+  animation: wave-up 0.5s var(--ease-out) forwards;
+}
+@keyframes wave-up {
+  to {
+    transform: scaleY(var(--h));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* Skip straight to the finished state — the information, without the motion. */
+  .is-playing .cut__track {
+    animation: none;
+    grid-template-columns: 7fr 0fr 5fr 0fr 8fr 0fr 4fr;
+  }
+  .is-playing .cut__seg--dead {
+    animation: none;
+    opacity: 0;
+  }
+  .is-playing .cut__seg--keep {
+    animation: none;
+    border-top-color: var(--color-accent);
+  }
+  .is-playing .cut__out {
+    animation: none;
+    opacity: 1;
+  }
+  .is-playing .viz__label--a {
+    animation: none;
+    opacity: 0;
+  }
+  .is-playing .viz__label--b {
+    animation: none;
+    opacity: 1;
+  }
+  .is-playing .wave i {
+    animation: none;
+    transform: scaleY(var(--h));
+  }
+  .is-playing .route__fill {
+    animation: none;
+    transform: scaleX(1);
+  }
+  .is-playing .route__dot,
+  .is-playing .rec__live {
+    animation: none;
+  }
+}
+
+.stage__ph {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  line-height: 1.6;
+  color: var(--color-ph-ink);
+  text-align: center;
+  max-width: 30ch;
+}
+
+/* Sits inside the caption rather than under it, so the sentence and the way
+   onward read as one line instead of the link becoming a third control on a
+   figure that already has three. */
+.ba__more {
+  color: var(--color-accent-text);
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  border-bottom: 1px solid transparent;
+}
+.ba__more:hover {
+  border-bottom-color: currentColor;
+}
+
+/* ============================================================
+   13 · WHO IT IS FOR  —  five jobs, one open at a time
+
+   A rail of names beside one panel rather than five stacked cards.
+   All five stay visible, which is what does the qualifying — somebody
+   scanning for their own job finds it without reading any of the
+   others — while only the one being read takes up the room.
+   ============================================================ */
+.who {
+  display: grid;
+  gap: var(--space-lg);
+  margin-top: var(--space-xl);
+}
+@media (min-width: 60rem) {
+  /* The rail is sized to its longest name, not to a fraction of the row, so
+     the panel keeps the rest and the names never wrap mid-phrase. */
+  .who {
+    grid-template-columns: max-content minmax(0, 1fr);
+    gap: var(--space-2xl);
+  }
+}
+
+.who__list {
+  display: grid;
+  gap: var(--space-3xs);
+  align-content: start;
+}
+
+.who__name {
+  display: block;
+  width: 100%;
+  padding: var(--space-xs) var(--space-sm);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-ink-3);
+  font: inherit;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color 120ms ease,
+    color 120ms ease;
+}
+.who__name:hover {
+  color: var(--color-ink);
+  background: var(--color-paper-2);
+}
+/* The selected one is stated by colour and weight rather than by a fill, so
+   the rail stays a list of names and does not read as five buttons. */
+.who__name[aria-selected="true"] {
+  color: var(--color-ink);
+  background: var(--color-paper-3);
+}
+
+.who__panel {
+  display: grid;
+  gap: var(--space-sm);
+  align-content: start;
+}
+.who__what {
+  font-size: var(--text-lg);
+  line-height: 1.25;
+  text-wrap: balance;
+}
+.who__why {
+  color: var(--color-ink-3);
+  max-width: var(--measure);
+}
+
+.who__figure {
+  margin: var(--space-xs) 0 0;
+}
+.who__figure video {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--color-rule-soft);
+  border-radius: var(--radius-md);
+  background: var(--color-paper-3);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .who__name {
+    transition: none;
+  }
+}
+
+/* ============================================================
+   13a · FEATURES
+   Deliberately not a 3-up icon grid: one wide card leads, the rest sit
+   in an uneven pair layout so the section has a shape rather than a
+   stamp. Each animation is transform/opacity only and loops with the
+   same machinery as the step diagrams.
+   ============================================================ */
+.feats {
+  display: grid;
+  gap: var(--space-lg);
+  margin-top: var(--space-xl);
+}
+@media (min-width: 60rem) {
+  .feats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.feat {
+  display: grid;
+  gap: var(--space-lg);
+  align-content: start;
+  padding: clamp(1.25rem, 2.5vw, 1.75rem);
+  background: var(--color-paper-2);
+  border: 1px solid var(--color-rule-soft);
+  border-radius: var(--radius-md);
+}
+@media (min-width: 60rem) {
+  .feat--wide {
+    grid-column: 1 / -1;
+    grid-template-columns: 1.1fr 1fr;
+    align-items: center;
+  }
+}
+.feat__art {
+  aspect-ratio: 16 / 7;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  padding: var(--space-md);
+  background: var(--color-paper);
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-sm);
+}
+.feat--wide .feat__art {
+  aspect-ratio: 16 / 9;
+}
+.feat__body {
+  display: grid;
+  gap: var(--space-xs);
+}
+.feat h3 {
+  font-size: var(--text-md);
+  letter-spacing: -0.02em;
+}
+.feat p {
+  color: var(--color-ink-3);
+  font-size: var(--text-sm);
+  max-width: 44ch;
+}
+
+/* zoom: the frame pushes in toward the point the cursor arrives at */
+.zm {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+.zm__frame {
+  position: absolute;
+  inset: 0;
+  border-radius: 3px;
+  background:
+    linear-gradient(var(--color-paper-3) 0 0) 12% 22%/26% 8% no-repeat,
+    linear-gradient(var(--color-paper-3) 0 0) 12% 40%/44% 8% no-repeat,
+    linear-gradient(var(--color-paper-3) 0 0) 12% 58%/34% 8% no-repeat,
+    var(--color-paper-2);
+  transform-origin: 62% 68%;
+}
+/* A control, labelled, so what was pressed is legible without the caption.
+   Visible from the start rather than faded in: before the animation runs there
+   would otherwise be nothing on the frame to press. */
+.zm__target {
+  position: absolute;
+  left: 56%;
+  top: 58%;
+  padding: 0.3em 0.6em;
+  border-radius: 4px;
+  background: var(--color-accent);
+  color: #fff;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  white-space: nowrap;
+  box-shadow: 0 1px 2px rgb(16 21 28 / 0.2);
+}
+/* The press itself. A ring that expands once and goes, which is the only part
+   of this that has to be animated to be understood. */
+.zm__ring {
+  position: absolute;
+  left: 56%;
+  top: 58%;
+  width: 14px;
+  height: 14px;
+  margin: -3px 0 0 -3px;
+  border-radius: 50%;
+  border: 2px solid var(--color-accent);
+  opacity: 0;
+  transform: scale(0.4);
+}
+.zm__cursor {
+  position: absolute;
+  left: 28%;
+  top: 86%;
+  width: 0;
+  height: 0;
+  /* Drawn as an arrow rather than a dot: a dot at this size reads as a bullet,
+     and the card is about where a pointer went. */
+  border-left: 7px solid var(--color-ink);
+  border-right: 5px solid transparent;
+  border-bottom: 11px solid transparent;
+  filter: drop-shadow(0 1px 1px rgb(255 255 255 / 0.9));
+}
+.is-playing .zm__frame {
+  animation: zm-in 2.6s var(--ease-in-out) 0.9s forwards;
+}
+.is-playing .zm__ring {
+  animation: zm-ring 0.6s var(--ease-out) 0.85s forwards;
+}
+.is-playing .zm__cursor {
+  animation: zm-cur 0.85s var(--ease-out) forwards;
+}
+@keyframes zm-in {
+  to {
+    transform: scale(1.35);
+  }
+}
+@keyframes zm-cur {
+  to {
+    left: 55%;
+    top: 60%;
+  }
+}
+@keyframes zm-ring {
+  40% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(2.1);
+  }
+}
+
+/* blur: the line that should not ship goes under a frosted cover */
+.bl {
+  display: grid;
+  gap: 9px;
+  width: 100%;
+  position: relative;
+}
+.bl i {
+  height: 8px;
+  width: var(--w);
+  border-radius: 2px;
+  background: var(--color-paper-3);
+}
+.bl__secret {
+  background: var(--color-accent) !important;
+  opacity: 0.75;
+}
+.bl__cover {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 76%;
+  height: 16px;
+  transform: translateY(-4px) scaleX(0.2);
+  transform-origin: left center;
+  background: color-mix(in oklab, var(--color-ink-4) 55%, transparent);
+  border-radius: 3px;
+  opacity: 0;
+  backdrop-filter: blur(3px);
+}
+.is-playing .bl__cover {
+  animation: bl-cover 0.7s var(--ease-out) 1.1s forwards;
+}
+@keyframes bl-cover {
+  to {
+    opacity: 1;
+    transform: translateY(-4px) scaleX(1);
+  }
+}
+
+/* captions: word by word, on the picture, because that is where a caption is */
+.cp {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+.cp__pic {
+  position: absolute;
+  inset: 0;
+  border-radius: 3px;
+  /* A still, suggested rather than drawn: two soft bands and a ground. Any more
+     detail here competes with the words, which are the subject. */
+  background:
+    radial-gradient(60% 80% at 30% 30%, rgb(255 105 0 / 0.14) 0%, transparent 70%),
+    radial-gradient(70% 90% at 80% 70%, rgb(124 198 234 / 0.22) 0%, transparent 70%), var(--color-paper-3);
+}
+.cp__bar {
+  position: absolute;
+  left: 6%;
+  right: 6%;
+  bottom: 8%;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px 5px;
+  justify-content: center;
+  padding: 0.4em 0.6em;
+  border-radius: 4px;
+  background: rgb(16 21 28 / 0.82);
+}
+.cp i {
+  font-style: normal;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #fff;
+  opacity: 0;
+  transform: translateY(3px);
+}
+.is-playing .cp i {
+  animation: cp-word 0.28s var(--ease-out) var(--d) forwards;
+}
+@keyframes cp-word {
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* backdrop: swatches lift out of the frame, then become the frame */
+/* The swatches are read out of the frame, then become the field the frame
+   sits on — which is the actual claim, not a gradient bar. */
+.bg {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+.bg__field {
+  position: absolute;
+  inset: 0;
+  border-radius: 3px;
+  opacity: 0;
+  background: linear-gradient(125deg, #ff6900 0%, #1a1d24 58%, #7cc6ea 100%);
+}
+.is-playing .bg__field {
+  animation: viz-in 0.8s var(--ease-in-out) 1.1s forwards;
+}
+.bg__vid {
+  position: absolute;
+  left: 18%;
+  right: 18%;
+  top: 24%;
+  bottom: 24%;
+  border-radius: 3px;
+  background: var(--color-paper-3);
+  border: 1px solid var(--color-rule);
+  box-shadow: 0 1px 3px rgba(16, 21, 28, 0.12);
+}
+.bg__sw {
+  position: absolute;
+  bottom: 10%;
+  width: 13%;
+  height: 12%;
+  border-radius: 2px;
+  background: var(--c);
+  opacity: 0;
+  transform: translateY(6px);
+}
+.bg__sw:nth-of-type(1) {
+  left: 20%;
+}
+.bg__sw:nth-of-type(2) {
+  left: 35%;
+}
+.bg__sw:nth-of-type(3) {
+  left: 50%;
+}
+.bg__sw:nth-of-type(4) {
+  left: 65%;
+}
+.is-playing .bg__sw {
+  animation: bg-sw 1.4s var(--ease-out) var(--d) forwards;
+}
+@keyframes bg-sw {
+  30% {
+    opacity: 1;
+    transform: none;
+  }
+  75% {
+    opacity: 1;
+    transform: none;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+
+/* script: the wrong line and the right one, stacked, so the edit is visible
+   whether or not the animation has run */
+.sc {
+  position: relative;
+  width: 100%;
+  display: grid;
+  gap: 0.7em;
+}
+.sc i {
+  font-style: normal;
+  font-size: var(--text-sm);
+  color: var(--color-ink-3);
+  line-height: 1.5;
+}
+/* Struck through rather than faded out. A line that has gone leaves no evidence
+   there was an edit; a line with a rule through it is the edit. */
+.sc__old {
+  text-decoration: line-through;
+  text-decoration-color: var(--color-accent);
+}
+.sc__new {
+  position: relative;
+  color: var(--color-ink);
+  font-weight: 500;
+  opacity: 0;
+}
+.is-playing .sc__old {
+  animation: sc-strike 0.4s var(--ease-in) 1.15s forwards;
+}
+.is-playing .sc__new {
+  animation: viz-in 0.4s var(--ease-out) 1.5s forwards;
+}
+@keyframes sc-strike {
+  to {
+    opacity: 0.45;
+  }
+}
+.sc__caret {
+  position: absolute;
+  left: 0;
+  bottom: -6px;
+  width: 100%;
+  height: 2px;
+  background: var(--color-accent);
+  transform: scaleX(0);
+  transform-origin: left;
+}
+.is-playing .sc__caret {
+  animation: route-fill 0.9s var(--ease-out) 0.3s forwards;
+}
+
+/* Every animation above resolves to the state it would have ended in, so the
+   cards say the same thing without moving. The ring is the exception — it is a
+   press, and a press held still is just a circle, so it is simply not drawn. */
+@media (prefers-reduced-motion: reduce) {
+  .is-playing .zm__frame {
+    animation: none;
+    transform: scale(1.35);
+  }
+  .is-playing .bl__cover,
+  .is-playing .cp i,
+  .is-playing .sc__new {
+    animation: none;
+    opacity: 1;
+    transform: none;
+  }
+  .is-playing .bg__field {
+    animation: none;
+    opacity: 1;
+  }
+  .is-playing .bg__sw {
+    animation: none;
+    opacity: 0;
+  }
+  .is-playing .zm__ring {
+    animation: none;
+    opacity: 0;
+  }
+  .is-playing .zm__cursor {
+    animation: none;
+    left: 55%;
+    top: 60%;
+  }
+  .is-playing .sc__old {
+    animation: none;
+    opacity: 0.45;
+  }
+  .is-playing .sc__caret {
+    animation: none;
+    transform: scaleX(1);
+  }
+}
+
+/* ============================================================
+   13c · THE DEMO ITSELF
+   Leads the worked example: the page claims a rough take becomes a
+   tight demo, so it should show the demo. Controls on and no loop —
+   this is watched, not glanced at.
+   ============================================================ */
+.demo {
+  margin: var(--space-xl) 0 0;
+}
+.demo__stage {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  padding: var(--space-xl);
+  background: var(--color-paper-3);
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-md);
+}
+.demo__stage video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  background: transparent;
+}
+.demo + .walk {
+  margin-top: var(--space-xl);
+}
+
+/* ============================================================
+   13b · WORKED EXAMPLE + TRUST
+   ============================================================ */
+.walk {
+  display: grid;
+  gap: var(--space-lg);
+  margin-top: var(--space-xl);
+}
+@media (min-width: 60rem) {
+  .walk {
+    grid-template-columns: 1fr 1.25fr 1fr;
+    align-items: start;
+  }
+}
+.walk__step {
+  display: grid;
+  gap: var(--space-xs);
+  align-content: start;
+  padding: var(--space-lg);
+  border: 1px solid var(--color-rule-soft);
+  border-radius: var(--radius-md);
+  background: var(--color-paper-2);
+}
+.walk__step--out {
+  background: var(--color-paper);
+  border-color: var(--color-accent);
+}
+.walk__k {
+  font-size: var(--text-xs);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--color-ink-4);
+}
+.walk__v {
+  font-size: var(--text-2xl);
+  font-weight: 700;
+  color: var(--color-ink);
+  letter-spacing: -0.03em;
+}
+.walk__step--out .walk__v {
+  color: var(--color-accent-text);
+}
+.walk__d {
+  color: var(--color-ink-3);
+  font-size: var(--text-sm);
+}
+.walk__cuts {
+  display: grid;
+  gap: var(--space-xs);
+  margin-top: var(--space-2xs);
+}
+.walk__cuts li {
+  display: grid;
+  grid-template-columns: 10.5ch 1fr;
+  gap: var(--space-sm);
+  font-size: var(--text-sm);
+  color: var(--color-ink-3);
+}
+.walk__cuts li span:first-child {
+  color: var(--color-ink-4);
+}
+/* What the product did, one line each — no timecode column to align against,
+   so this is a list rather than the pairs `.walk__cuts` is built for. */
+.walk__did {
+  display: grid;
+  gap: var(--space-xs);
+  margin-top: var(--space-2xs);
+}
+.walk__did li {
+  font-size: var(--text-sm);
+  color: var(--color-ink-3);
+}
+.walk__note {
+  margin-top: var(--space-lg);
+  font-size: var(--text-sm);
+  color: var(--color-ink-4);
+  max-width: var(--measure);
+}
+.walk__note b {
+  color: var(--color-ink-2);
+}
+
+.trust {
+  display: grid;
+  gap: var(--space-md);
+}
+@media (min-width: 48rem) {
+  .trust {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-lg);
+  }
+}
+.trust li {
+  display: grid;
+  gap: var(--space-2xs);
+  padding-left: var(--space-md);
+  border-left: 2px solid var(--color-rule);
+}
+.trust b {
+  color: var(--color-ink);
+  font-weight: 700;
+}
+.trust span {
+  color: var(--color-ink-3);
+  font-size: var(--text-sm);
+}
+
+/* ============================================================
+   14 · PRICING
+   ============================================================ */
+
+/* One card at a time now, chosen by the toggle above, so this is no longer two
+   columns to compare across — it is a place to put whichever was picked. */
+.plans {
+  display: grid;
+  gap: var(--space-lg);
+  max-width: 34rem;
+}
+.pay {
+  display: grid;
+  gap: 0;
+  margin-block: var(--space-xs);
+}
+.pay__row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-md);
+  padding-block: var(--space-sm);
+  border-bottom: 1px solid var(--color-rule-soft);
+}
+.pay__row:last-child {
+  border-bottom: 0;
+}
+.pay__k {
+  color: var(--color-ink-3);
+  font-size: var(--text-sm);
+}
+.pay__v {
+  color: var(--color-ink);
+  font-weight: 700;
+  font-size: var(--text-md);
+  white-space: nowrap;
+}
+.pay__v small {
+  font-weight: 500;
+  font-size: var(--text-sm);
+  color: var(--color-ink-4);
+}
+.pay__row--free .pay__k {
+  color: var(--color-ink);
+  font-weight: 500;
+}
+.pay__row--free .pay__v {
+  color: var(--color-accent-text);
+}
+
+.plan {
+  /* Flex, so the call to action can be pushed to the bottom with `margin-top:
+     auto` — which does nothing in a grid whose rows are only as tall as their
+     content. Safe now that the "Start here" badge is gone: it was the one child
+     that had to stay its own width, and a column flex stretches its children.
+     A card holds one plan at a time, so the min-height keeps the section from
+     jumping when the toggle is used. */
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  min-height: 25rem;
+  padding: var(--space-xl) var(--space-lg);
+  border: 1px solid var(--color-rule-soft);
+  border-radius: var(--radius-md);
+  background: var(--color-paper-2);
+}
+.plan--best {
+  border-color: var(--color-accent);
+  background: var(--color-paper);
+  box-shadow: 0 1px 2px rgba(16, 21, 28, 0.06);
+}
+.plan__name {
+  font-weight: 700;
+  color: var(--color-ink);
+  font-size: var(--text-md);
+}
+.plan__price {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2xs);
+}
+.plan__amt {
+  font-size: var(--text-3xl);
+  font-weight: 700;
+  color: var(--color-ink);
+  letter-spacing: -0.04em;
+}
+.plan__per {
+  color: var(--color-ink-4);
+  font-size: var(--text-sm);
+}
+.plan__note {
+  font-size: var(--text-sm);
+  color: var(--color-ink-4);
+}
+.plan__list {
+  display: grid;
+  gap: var(--space-sm);
+}
+.plan__list li {
+  display: grid;
+  grid-template-columns: 16px 1fr;
+  gap: var(--space-sm);
+  color: var(--color-ink-2);
+  font-size: var(--text-sm);
+}
+.plan__list li::before {
+  content: "✓";
+  color: var(--color-accent-text);
+  font-weight: 700;
+}
+.plan .btn {
+  width: 100%;
+}
+
+/* ============================================================
+   15 · FAQ  —  accordion via grid-template-rows, not height
+   ============================================================ */
+.faq {
+  display: grid;
+  gap: 0;
+  max-width: 52rem;
+}
+.faq__item {
+  border-top: 1px solid var(--color-rule-soft);
+}
+.faq__item:last-child {
+  border-bottom: 1px solid var(--color-rule-soft);
+}
+.faq__q {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-md);
+  min-height: 64px;
+  padding: var(--space-md) 0;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  text-align: left;
+  font-family: inherit;
+  font-size: var(--text-md);
+  font-weight: 500;
+  color: var(--color-ink);
+  transition: color var(--dur-micro) var(--ease-out);
+}
+.faq__q:hover {
+  color: var(--color-accent-text);
+}
+.faq__sign {
+  flex: none;
+  color: var(--color-accent-text);
+  font-size: var(--text-lg);
+  line-height: 1;
+  transition: transform var(--dur-short) var(--ease-in-out);
+}
+.faq__q[aria-expanded="true"] .faq__sign {
+  transform: rotate(45deg);
+}
+.faq__a {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows var(--dur-long) var(--ease-in-out);
+}
+.faq__item.is-open .faq__a {
+  grid-template-rows: 1fr;
+}
+.faq__inner {
+  overflow: hidden;
+}
+.faq__inner p {
+  padding-bottom: var(--space-lg);
+  color: var(--color-ink-3);
+  max-width: var(--measure);
+}
+
+/* ============================================================
+   16 · CLOSING CTA  —  one button, not two
+   ============================================================ */
+.close {
+  text-align: left;
+  display: grid;
+  gap: var(--space-lg);
+  justify-items: start;
+}
+.close h2 {
+  max-width: 18ch;
+}
+
+/* ============================================================
+   18 · FOOTER  —  Ft5 statement + meta row
+   ============================================================ */
+.foot {
+  border-top: 1px solid var(--color-rule-soft);
+  padding-block: var(--space-2xl) var(--space-xl);
+}
+.foot__lockup {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-md);
+}
+.foot__mark {
+  width: 28px;
+  height: 28px;
+  flex: none;
+  margin-top: 0.35em;
+  border-radius: 2px;
+}
+.foot__say {
+  font-size: clamp(1.5rem, 3vw + 0.5rem, 2.5rem);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  color: var(--color-ink);
+  max-width: 20ch;
+  line-height: 1.1;
+}
+.foot__meta {
+  margin-top: var(--space-2xl);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-md) var(--space-xl);
+  align-items: center;
+  font-size: var(--text-sm);
+  color: var(--color-ink-4);
+}
+.foot__link {
+  color: var(--color-ink-3);
+  text-decoration: none;
+  white-space: nowrap;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+}
+.foot__link:hover {
+  color: var(--color-ink);
+}
+.foot__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-md) var(--space-lg);
+}
+/* Quieter than the rest of the footer and on its own line: it is the line you
+   look for when you are looking for it, and furniture the rest of the time. */
+.foot__legal {
+  margin-top: var(--space-lg);
+  font-size: var(--text-xs, 0.8125rem);
+  color: var(--color-ink-4);
+}
+
+/* ============================================================
+   18a · LEGAL  —  three documents beside the page
+
+   Set as documents, not as sections: narrower measure, plain header,
+   and no nav rail, because somebody here came to read one thing to the
+   end rather than to be led back out of it.
+   ============================================================ */
+.legal__top {
+  border-bottom: 1px solid var(--color-rule-soft);
+  padding-block: var(--space-md);
+}
+.legal {
+  padding-block: var(--space-2xl) var(--space-3xl);
+  max-width: 46rem;
+}
+.legal h1 {
+  font-size: clamp(2rem, 4vw + 0.5rem, 3rem);
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+}
+.legal__sum {
+  margin-top: var(--space-sm);
+  color: var(--color-ink-2);
+  font-size: var(--text-lg);
+  text-wrap: balance;
+}
+.legal__date {
+  margin-top: var(--space-xs);
+  color: var(--color-ink-4);
+  font-size: var(--text-sm);
+}
+
+.legal__clause {
+  margin-top: var(--space-2xl);
+}
+.legal__clause h2 {
+  font-size: var(--text-lg);
+  letter-spacing: -0.02em;
+}
+.legal__clause p {
+  margin-top: var(--space-sm);
+  color: var(--color-ink-2);
+}
+.legal__list {
+  margin-top: var(--space-sm);
+  padding-left: 1.1rem;
+  list-style: disc;
+}
+.legal__list li {
+  margin-top: var(--space-2xs);
+  color: var(--color-ink-2);
+}
+
+/* The one thing on these pages that cannot be made narrow enough, so it
+   scrolls inside its own box rather than taking the page sideways with it. */
+.legal__scroll {
+  margin-top: var(--space-md);
+  overflow-x: auto;
+}
+.legal__table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-sm);
+  text-align: left;
+}
+.legal__table th,
+.legal__table td {
+  padding: var(--space-sm);
+  border-bottom: 1px solid var(--color-rule-soft);
+  vertical-align: top;
+}
+.legal__table thead th {
+  color: var(--color-ink-4);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.legal__table tbody th {
+  color: var(--color-ink);
+  font-weight: 600;
+  min-width: 14rem;
+}
+.legal__table td {
+  color: var(--color-ink-2);
+}
+
+.legal__back {
+  margin-top: var(--space-3xl);
+}
+.legal__back a {
+  color: var(--color-ink-3);
+  text-decoration: none;
+}
+.legal__back a:hover {
+  color: var(--color-ink);
+}
+
+/* ============================================================
+   18b · COOKIE PROMPT
+
+   Anchored to the foot of the viewport and deliberately not a modal:
+   nothing behind it is gated — analytics simply is not loaded until the
+   question is answered — so blocking the page would be demanding payment
+   for something not yet given.
+
+   Both answers are the same button. A prompt whose "Accept" is filled
+   and whose "Decline" is grey small print has decided for you, which is
+   the thing consent is supposed to not be.
+   ============================================================ */
+.cookie {
+  position: fixed;
+  inset: auto 0 0 0;
+  z-index: 40;
+  padding: var(--space-sm);
+}
+.cookie__inner {
+  margin-inline: auto;
+  max-width: 52rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-sm) var(--space-lg);
+  padding: var(--space-md) var(--space-lg);
+  background: var(--color-paper);
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-md);
+  box-shadow: 0 10px 30px rgb(16 21 28 / 0.12);
+}
+.cookie__say {
+  flex: 1 1 22rem;
+  font-size: var(--text-sm);
+  color: var(--color-ink-2);
+}
+/* Never broken across lines: it is three words and it is the only thing in the
+   banner somebody has to find. */
+.cookie__say a {
+  color: var(--color-accent-text);
+  white-space: nowrap;
+}
+/* Pushed to the end on a wide row, but full width once the text has taken the
+   row to itself — two buttons squeezed beside a wrapped paragraph is how these
+   end up with 30px hit targets. */
+.cookie__acts {
+  display: flex;
+  gap: var(--space-sm);
+  margin-left: auto;
+}
+@media (max-width: 34rem) {
+  .cookie__acts {
+    margin-left: 0;
+    width: 100%;
+  }
+  .cookie__acts .btn {
+    flex: 1;
+  }
+}
+
+/* ============================================================
+   20 · MOTION  —  one reveal, fired once, with a reduced fallback
+   ============================================================ */
+/* Nothing is parked invisible. Only elements that load BELOW the fold get
+   `.will-reveal` (added by JS), so the first painted frame is fully readable
+   and a JS failure can never leave a section blank. */
+.reveal.will-reveal {
+  opacity: 0;
+  transform: translateY(10px);
+}
+.reveal.is-in {
+  animation: reveal var(--dur-long) var(--ease-out) forwards;
+}
+@keyframes reveal {
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 150ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 150ms !important;
+  }
+  .reveal,
+  .reveal.will-reveal {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ============================================================
+   14 · SELF-HOSTING INTEREST  —  a form, not a download link
+   ============================================================ */
+
+/* The badge on a plan that cannot be bought yet. Beside the name rather than
+   over it: the plan is real, its availability is the caveat. */
+.soon {
+  display: inline-block;
+  margin-right: var(--space-xs);
+  padding: 1px var(--space-xs);
+  border-radius: var(--radius-pill);
+  background: var(--color-ink);
+  color: var(--color-paper);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  vertical-align: 1px;
+}
+
+/* A native <dialog>: it gets focus trapping, Escape and inertness on the rest
+   of the page without any of that being written here, and those are exactly the
+   parts a hand-built modal gets wrong. */
+.interest {
+  width: min(30rem, calc(100vw - 2rem));
+  padding: var(--space-xl);
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-md);
+  background: var(--color-paper);
+  color: var(--color-ink);
+}
+.interest::backdrop {
+  background: rgb(0 0 0 / 0.42);
+}
+
+.interest__close {
+  float: right;
+  margin: calc(var(--space-md) * -1) calc(var(--space-md) * -1) 0 0;
+}
+.interest__close button {
+  border: 0;
+  background: none;
+  font-size: var(--text-xl);
+  line-height: 1;
+  color: var(--color-ink-4);
+  cursor: pointer;
+}
+
+.interest__h {
+  margin: 0 0 var(--space-xs);
+  font-size: var(--text-lg);
+}
+.interest__p {
+  margin: 0 0 var(--space-lg);
+  font-size: var(--text-sm);
+  color: var(--color-ink-3);
+  max-width: 34ch;
+}
+
+.interest__form {
+  display: grid;
+  gap: var(--space-md);
+}
+.interest__field {
+  display: grid;
+  gap: var(--space-2xs);
+  font-size: var(--text-sm);
+  color: var(--color-ink-3);
+}
+.interest__field input,
+.interest__field textarea {
+  font: inherit;
+  font-size: var(--text-md);
+  color: var(--color-ink);
+  padding: var(--space-xs) var(--space-sm);
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-sm);
+  background: var(--color-paper);
+  /* Without this a textarea can be dragged wider than the dialog holding it. */
+  resize: vertical;
+  max-width: 100%;
+}
+.interest__field input:focus-visible,
+.interest__field textarea:focus-visible {
+  outline: 2px solid var(--color-ink);
+  outline-offset: 1px;
+}
+
+.interest__error {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: #b3261e;
+}
+
+/* ============================================================
+   16 · PLAN SWITCH  —  one plan at a time, not two to diff
+   ============================================================ */
+.switch {
+  display: inline-flex;
+  padding: 3px;
+  gap: 3px;
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-pill);
+  background: var(--color-paper-2);
+}
+.switch__opt {
+  position: relative;
+}
+/* The radio stays in the accessibility tree and keeps arrow-key navigation; it
+   is only the dot that goes. `appearance: none` alone would leave a box. */
+.switch__opt input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  margin: 0;
+  cursor: pointer;
+}
+.switch__opt span {
+  display: block;
+  min-height: 40px;
+  padding: 0 var(--space-lg);
+  line-height: 40px;
+  border-radius: var(--radius-pill);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--color-ink-3);
+  transition:
+    background-color var(--dur-micro) var(--ease-out),
+    color var(--dur-micro) var(--ease-out);
+}
+.switch__opt input:checked + span {
+  background: var(--color-ink);
+  color: var(--color-paper);
+}
+.switch__opt input:focus-visible + span {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+.switch__opt input:not(:checked):hover + span {
+  color: var(--color-ink);
+}
+
+/* The call to action sits at the foot of the card rather than directly under
+   the shortest list.
+   Targeted by class rather than `:last-child`, which was wrong: the self-hosted
+   button comes from a component returning a fragment, so the `<dialog>` beside
+   it is the real last child and the margin landed on something that is
+   display:none. */
+.plan > .btn {
+  margin-top: auto;
+}
+
+/* Needed because `.plan` sets `display: flex`, and a class beats the browser's
+   own `[hidden] { display: none }` on specificity — so the unselected card
+   stayed on the page, flexed, with the toggle above it claiming otherwise. */
+.plan[hidden] {
+  display: none;
+}
+
+/* — Silent in, narration out: a flat line and the wave written from it. — */
+.vo {
+  width: 100%;
+  display: grid;
+  gap: 0.8em;
+}
+.vo__row {
+  display: grid;
+  grid-template-columns: 8.5em 1fr;
+  align-items: center;
+  gap: var(--space-sm);
+}
+.vo__k {
+  font-size: var(--text-sm);
+  color: var(--color-ink-3);
+}
+/* Silence, drawn rather than left out: an empty track reads as something that
+   failed to load, where a straight line reads as nothing being said. */
+.vo__flat {
+  height: 2px;
+  border-radius: 1px;
+  background: var(--color-rule);
+}
+/* The narration written from it. Bars rather than a block, so the two rows
+   read as a before and an after rather than as two settings. */
+.vo__wave {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 18px;
+}
+.vo__wave i {
+  width: 3px;
+  height: var(--h);
+  border-radius: 2px;
+  background: var(--color-accent);
+}
+.vo__row--on .vo__k {
+  color: var(--color-ink);
+  font-weight: 500;
+}
+
+/* ============================================================
+   13b · SHOWCASES  —  launch films, languages, sharing
+   A product each, so a picture beside four facts rather than a card
+   in the features grid. Same loop machinery and the same rule: every
+   animation is transform/opacity and lands on the state worth reading.
+   ============================================================ */
+.show {
+  display: grid;
+  gap: var(--space-xl);
+  margin-top: var(--space-xl);
+  align-items: center;
+}
+@media (min-width: 60rem) {
+  .show {
+    grid-template-columns: 1.1fr 1fr;
+  }
+}
+.show__art .feat__art {
+  aspect-ratio: 16 / 10;
+  background: var(--color-paper-2);
+}
+.show__points {
+  display: grid;
+  gap: var(--space-lg);
+  margin: 0;
+}
+.show__points dt {
+  color: var(--color-ink);
+  font-size: var(--text-md);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+.show__points dd {
+  margin: var(--space-xs) 0 0;
+  color: var(--color-ink-3);
+  font-size: var(--text-sm);
+  max-width: 48ch;
+}
+.show__note {
+  margin-top: var(--space-lg);
+  color: var(--color-ink-4);
+  font-size: var(--text-sm);
+}
+
+/* languages: the full list, grouped by how much of the video is translated */
+.langs {
+  display: grid;
+  gap: var(--space-lg);
+  margin-top: var(--space-xl);
+  padding: clamp(1.25rem, 2.5vw, 1.75rem);
+  background: var(--color-paper-2);
+  border: 1px solid var(--color-rule-soft);
+  border-radius: var(--radius-md);
+}
+.langs__from {
+  margin: 0;
+  color: var(--color-ink-3);
+  font-size: var(--text-sm);
+}
+.langs__from b {
+  color: var(--color-ink);
+}
+.langs__group {
+  display: grid;
+  gap: var(--space-sm);
+}
+.langs__group h3 {
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--color-ink-2);
+}
+.langs ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.langs li {
+  display: grid;
+  gap: 1px;
+  min-width: 7.5rem;
+  padding: 0.55rem 0.85rem;
+  background: var(--color-paper);
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-sm);
+}
+.langs li span {
+  /* Left in every card, Arabic included, so the names line up as a list. */
+  justify-self: left;
+  color: var(--color-ink);
+  font-size: var(--text-md);
+  font-weight: 600;
+}
+.langs li small {
+  color: var(--color-ink-4);
+  font-size: var(--text-xs);
+}
+
+/* launch: an address goes in, a film comes out */
+.ln {
+  display: grid;
+  justify-items: center;
+  gap: 0.6rem;
+  width: 100%;
+}
+.ln__url {
+  padding: 0.3em 0.9em;
+  border: 1px solid var(--color-rule);
+  border-radius: 999px;
+  background: var(--color-paper);
+  color: var(--color-ink-2);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+}
+.ln__arrow {
+  width: 2px;
+  height: 14px;
+  background: var(--color-accent);
+  transform: scaleY(0);
+  transform-origin: top;
+}
+.ln__film {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 82%;
+  aspect-ratio: 16 / 9;
+  border-radius: 6px;
+  background: #1a1d24;
+  overflow: hidden;
+  opacity: 0;
+}
+.ln__logo {
+  position: absolute;
+  left: 6%;
+  top: 9%;
+  width: 14px;
+  height: 14px;
+  border-radius: 4px;
+  background: var(--color-accent);
+}
+.ln__words {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0 0.35em;
+  padding: 0 8%;
+}
+.ln__words i {
+  font-style: normal;
+  color: #fff;
+  font-size: clamp(1rem, 2.4vw, 1.6rem);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  opacity: 0;
+  transform: translateY(8px);
+}
+.ln__words i:last-child {
+  color: var(--color-accent);
+}
+.ln__bar {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: 3px;
+  background: var(--color-accent);
+  transform: scaleX(0);
+  transform-origin: left;
+}
+.ln__time {
+  position: absolute;
+  right: 5%;
+  bottom: 9%;
+  color: rgb(255 255 255 / 0.6);
+  font-family: var(--font-mono);
+  font-size: 0.625rem;
+}
+.is-playing .ln__arrow {
+  animation: ln-drop 0.35s var(--ease-out) 0.3s forwards;
+}
+.is-playing .ln__film {
+  animation: viz-in 0.4s var(--ease-out) 0.6s forwards;
+}
+.is-playing .ln__words i {
+  animation: ln-word 0.35s var(--ease-out) var(--d) forwards;
+}
+.is-playing .ln__bar {
+  animation: route-fill 3.2s linear 0.9s forwards;
+}
+@keyframes ln-drop {
+  to {
+    transform: scaleY(1);
+  }
+}
+@keyframes ln-word {
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* languages: one caption bar, three languages, the name unchanged */
+.lg {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 4px;
+  overflow: hidden;
+}
+.lg__pic {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(var(--color-paper-3) 0 0) 10% 18%/34% 7% no-repeat,
+    linear-gradient(var(--color-paper-3) 0 0) 10% 32%/52% 7% no-repeat,
+    linear-gradient(var(--color-paper-3) 0 0) 10% 46%/42% 7% no-repeat,
+    var(--color-paper);
+  border: 1px solid var(--color-rule);
+  border-radius: 4px;
+}
+.lg__tabs {
+  position: absolute;
+  right: 4%;
+  top: 6%;
+  display: flex;
+  gap: 2px;
+  padding: 2px;
+  border-radius: 999px;
+  background: var(--color-paper-3);
+}
+.lg__tab {
+  padding: 0.2em 0.6em;
+  border-radius: 999px;
+  color: var(--color-ink-3);
+  font-style: normal;
+  font-size: 0.625rem;
+  font-weight: 600;
+}
+.lg__bar {
+  position: absolute;
+  left: 6%;
+  right: 6%;
+  bottom: 8%;
+  display: grid;
+}
+.lg__line {
+  grid-area: 1 / 1;
+  justify-self: center;
+  padding: 0.35em 0.75em;
+  border-radius: 4px;
+  background: rgb(16 21 28 / 0.86);
+  color: #fff;
+  font-style: normal;
+  font-size: clamp(0.75rem, 1.6vw, 0.95rem);
+  text-align: center;
+  opacity: 0;
+}
+.lg__line b {
+  color: var(--color-accent);
+  font-weight: 700;
+}
+/* The resting state, before the loop runs: English, which is where every video starts. */
+.lg__line--0 {
+  opacity: 1;
+}
+.lg__tab--0 {
+  background: var(--color-paper);
+  color: var(--color-ink);
+}
+.is-playing .lg__line--0 {
+  animation: lg-out 0.3s var(--ease-in) 1.3s forwards;
+}
+.is-playing .lg__line--1 {
+  animation: lg-mid 1.6s linear 1.45s forwards;
+}
+.is-playing .lg__line--2 {
+  animation: viz-in 0.3s var(--ease-out) 3s forwards;
+}
+.is-playing .lg__tab--0 {
+  animation: lg-tab-out 0.3s var(--ease-in) 1.3s forwards;
+}
+.is-playing .lg__tab--1 {
+  animation: lg-tab-mid 1.6s linear 1.45s forwards;
+}
+.is-playing .lg__tab--2 {
+  animation: lg-tab-in 0.3s var(--ease-out) 3s forwards;
+}
+@keyframes lg-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes lg-mid {
+  0% {
+    opacity: 0;
+  }
+  12%,
+  88% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes lg-tab-out {
+  to {
+    background: transparent;
+    color: var(--color-ink-3);
+  }
+}
+@keyframes lg-tab-mid {
+  0%,
+  100% {
+    background: transparent;
+    color: var(--color-ink-3);
+  }
+  12%,
+  88% {
+    background: var(--color-paper);
+    color: var(--color-ink);
+  }
+}
+@keyframes lg-tab-in {
+  to {
+    background: var(--color-paper);
+    color: var(--color-ink);
+  }
+}
+
+/* share: a player on somebody else's page, and how far people watched */
+.sh {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr;
+  gap: 0.9rem;
+  width: 100%;
+  align-items: center;
+}
+.sh__page {
+  display: grid;
+  gap: 0.45rem;
+  padding: 0.6rem;
+  border: 1px solid var(--color-rule);
+  border-radius: 5px;
+  background: var(--color-paper);
+}
+.sh__addr {
+  padding: 0.2em 0.6em;
+  border-radius: 3px;
+  background: var(--color-paper-3);
+  color: var(--color-ink-3);
+  font-family: var(--font-mono);
+  font-size: 0.5625rem;
+}
+.sh__text {
+  width: var(--w);
+  height: 5px;
+  border-radius: 3px;
+  background: var(--color-paper-3);
+}
+.sh__player {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 16 / 9;
+  border-radius: 4px;
+  background: #1a1d24;
+}
+.sh__play {
+  width: 0;
+  height: 0;
+  border-left: 12px solid #fff;
+  border-top: 8px solid transparent;
+  border-bottom: 8px solid transparent;
+}
+.sh__lang {
+  position: absolute;
+  right: 6%;
+  top: 8%;
+  padding: 0.1em 0.5em;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.16);
+  color: #fff;
+  font-size: 0.5625rem;
+  font-weight: 600;
+}
+.sh__stats {
+  display: grid;
+  gap: 0.4rem;
+}
+.sh__k {
+  color: var(--color-ink-3);
+  font-size: 0.625rem;
+  font-weight: 600;
+}
+.sh__bars {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 4px;
+  height: 84px;
+}
+.sh__col {
+  display: grid;
+  grid-template-rows: 1fr auto;
+  gap: 3px;
+}
+.sh__col i {
+  align-self: end;
+  height: var(--h);
+  border-radius: 2px 2px 0 0;
+  background: var(--color-accent);
+  transform: scaleY(0);
+  transform-origin: bottom;
+}
+.sh__col small {
+  color: var(--color-ink-4);
+  font-size: 0.5rem;
+  text-align: center;
+}
+.is-playing .sh__col i {
+  animation: ln-drop 0.5s var(--ease-out) var(--d) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .is-playing .ln__arrow,
+  .is-playing .sh__col i {
+    animation: none;
+    transform: none;
+  }
+  .is-playing .ln__film,
+  .is-playing .ln__words i {
+    animation: none;
+    opacity: 1;
+    transform: none;
+  }
+  .is-playing .ln__bar {
+    animation: none;
+    transform: none;
+  }
+}

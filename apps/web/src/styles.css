@@ -1,0 +1,581 @@
+@import "tailwindcss";
+
+/**
+ * The edit bay.
+ *
+ * A grading suite is deliberately dim so the image is judged, not the room, and
+ * this tool is judged the same way: the video is the brightest thing on screen
+ * and the chrome recedes. One hue throughout, shifted only in lightness, with
+ * two accents that each carry a job:
+ *
+ *   ember  — the record light. Anything live, rendering, or destructive.
+ *   scope  — the waveform monitor. Anything the AI drafted, so the user can
+ *            always tell at a glance what the machine proposed and what they own.
+ *
+ * Depth strategy is borders plus surface-tint shifts, committed to throughout.
+ * Shadows barely read on graphite and would fight the density this tool needs.
+ */
+@theme {
+  /*
+   * Space Grotesk, and it is really Space Grotesk.
+   *
+   * This used to lead with "Inter Tight", which nothing ever loaded — no
+   * webfont was linked and none was bundled — so every screen fell through to
+   * the platform's own face and looked different on each one. Both names here
+   * ship with the app (see the imports in `main.tsx`), so naming them is a
+   * promise the browser can keep.
+   *
+   * The variable cut first because the interface uses 550 and 650 as well as
+   * the usual steps, and fixed cuts cannot draw those — CSS rounds them up, so
+   * a deliberate half-step arrives as the next weight instead. The static face
+   * behind it is the one the card library already carries, which makes it a
+   * real fallback rather than a hopeful one; `-apple-system` covers only the
+   * instant before the file lands.
+   */
+  --font-ui:
+    "Space Grotesk Variable", "Space Grotesk", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", "JetBrains Mono", "Menlo", monospace;
+
+  /* Surfaces. The ladder keeps its meaning from the dark theme — 900 is the
+     page, 850 is a raised panel, and each step down is more separation from the
+     page — so every existing usage stays correct. Only the values invert: the
+     page is a soft grey and panels are white, because a white card on grey
+     reads as raised where a white card on white reads as nothing. */
+  --color-bay-900: #f6f7f9;
+  /* The page itself. Its own token rather than reusing bay-900, which is the
+     first shade *in* from the page — inputs and thumbnails sit on it precisely
+     because it is a step away from what is behind them, and collapsing the two
+     would flatten every one of them. */
+  --color-page: #ffffff;
+  --color-bay-850: #ffffff;
+  --color-bay-800: #eef0f4;
+  --color-bay-750: #e5e8ee;
+  --color-bay-700: #d9dee6;
+  --color-bay-600: #c7cedb;
+
+  /* Text: four tiers, not two. */
+  --color-ink-100: #10151c;
+  --color-ink-200: #2e3743;
+  --color-ink-300: #56616f;
+  --color-ink-400: #838d9c;
+
+  /* Ember stays the brand, but a colour that sang on near-black is barely
+     visible on white, so the text-bearing steps are deepened. 500 is the brand
+     itself and is only ever a fill — the primary button, the record light. It
+     reads 2.89:1 on white, so it can carry neither a control mark nor a word:
+     400 is the smallest step that clears 3:1, and 600 the smallest that clears
+     4.5:1. */
+  --color-ember-400: #f76600;
+  --color-ember-500: #ff6900;
+  --color-ember-600: #c75200;
+
+  /* Scope inverts direction: 300 and 400 are read as text and marks, so they
+     darken, while 600 is only ever a wash behind the recording clip and has to
+     become light for that to work on a pale surface. */
+  --color-scope-300: #0369a1;
+  --color-scope-400: #0284c7;
+  --color-scope-600: #7cc6ea;
+
+  --color-signal-ok: #15803d;
+  --color-signal-warn: #b45309;
+  --color-signal-bad: #dc2626;
+
+  /* The script highlighter. A marker pen has to stay a marker pen: this is the
+     one place that wants a bright, saturated yellow rather than a readable one,
+     with dark text on top. */
+  --color-highlight: #fde047;
+  --color-on-accent: #10151c;
+
+  --radius-control: 6px;
+  --radius-card: 10px;
+  --radius-panel: 14px;
+}
+
+:root {
+  color-scheme: light;
+  /* Borders are ink at low alpha rather than a flat grey, so they sit on any
+     surface in the ladder without banding against it. */
+  --edge: rgba(16, 21, 28, 0.1);
+  --edge-strong: rgba(16, 21, 28, 0.17);
+  --edge-focus: rgba(2, 132, 199, 0.6);
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--color-page);
+  color: var(--color-ink-100);
+  font-family: var(--font-ui);
+  -webkit-font-smoothing: antialiased;
+  text-wrap: pretty;
+}
+
+h1,
+h2,
+h3 {
+  /* Tighter tracking as type scales up; default tracking reads as a document. */
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+/* Every timecode, duration and frame count is tabular so nothing shifts as it ticks. */
+.tnum {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}
+
+@layer components {
+  .surface {
+    background: var(--color-bay-850);
+    border: 1px solid var(--edge);
+    border-radius: var(--radius-card);
+  }
+
+  .panel {
+    background: var(--color-bay-850);
+    border: 1px solid var(--edge);
+    border-radius: var(--radius-panel);
+  }
+
+  /* The signature: a thin scope-coloured edge on anything the AI drafted. */
+  .ai-marked {
+    position: relative;
+    padding-left: 14px;
+  }
+  .ai-marked::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 2px;
+    bottom: 2px;
+    width: 2px;
+    border-radius: 2px;
+    background: linear-gradient(180deg, var(--color-scope-400), var(--color-scope-600));
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    height: 34px;
+    padding: 0 14px;
+    border-radius: var(--radius-control);
+    border: 1px solid transparent;
+    font-size: 13px;
+    font-weight: 550;
+    line-height: 1;
+    cursor: pointer;
+    white-space: nowrap;
+    transition:
+      background-color 140ms cubic-bezier(0.23, 1, 0.32, 1),
+      border-color 140ms cubic-bezier(0.23, 1, 0.32, 1),
+      color 140ms cubic-bezier(0.23, 1, 0.32, 1),
+      transform 100ms cubic-bezier(0.23, 1, 0.32, 1);
+  }
+  .btn:active:not(:disabled) {
+    transform: scale(0.97);
+  }
+  .btn:focus-visible {
+    outline: 2px solid var(--edge-focus);
+    outline-offset: 2px;
+  }
+  .btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  /* White, as asked. Worth recording what it costs: white on the brand orange
+     is 2.89:1, which is under even the 3:1 bar for large text, where the near
+     black it replaces was 6.42:1. The label is legible at a glance because it
+     is short, bold and the only thing on the button — it is not legible the way
+     a contrast standard means it. Darkening the fill to #c85200 would buy white
+     4.5:1, at the cost of no longer being the brand orange. */
+  .btn-primary {
+    background: var(--color-ember-500);
+    color: #ffffff;
+    font-weight: 650;
+  }
+  .btn-primary:hover:not(:disabled) {
+    background: var(--color-ember-400);
+  }
+
+  .btn-secondary {
+    background: var(--color-bay-750);
+    border-color: var(--edge-strong);
+    color: var(--color-ink-100);
+  }
+  .btn-secondary:hover:not(:disabled) {
+    background: var(--color-bay-700);
+  }
+
+  /* Destructive actions borrow the record accent's family: this is the same
+     "something irreversible is happening" register as REC. */
+  .btn-danger {
+    background: rgba(220, 38, 38, 0.08);
+    border-color: rgba(220, 38, 38, 0.28);
+    color: var(--color-signal-bad);
+  }
+  .btn-danger:hover:not(:disabled) {
+    background: rgba(220, 38, 38, 0.14);
+  }
+
+  /* An icon-only control that stays out of the way until the row is hovered. */
+  .btn-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 30px;
+    width: 30px;
+    border-radius: var(--radius-control);
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--color-ink-400);
+    cursor: pointer;
+    transition:
+      background-color 140ms cubic-bezier(0.23, 1, 0.32, 1),
+      color 140ms cubic-bezier(0.23, 1, 0.32, 1);
+  }
+  /* Neutral by default. This hovered red for everything, which was written
+     for the delete buttons it was first used on and then inherited by the
+     Settings gear in the nav — so the one control that opens a settings page
+     announced itself in the colour reserved for destroying things. */
+  .btn-icon:hover {
+    background: var(--color-bay-800);
+    color: var(--color-ink-100);
+  }
+  /* Opt in, for the controls that really do destroy something. */
+  .btn-icon-danger:hover {
+    background: rgba(220, 38, 38, 0.09);
+    color: var(--color-signal-bad);
+  }
+  .btn-icon:focus-visible {
+    outline: 2px solid var(--edge-focus);
+    outline-offset: 2px;
+  }
+
+  /* Outlined, not bare text.
+     This had no border at all, which made every use of it — "Back to editor",
+     "Download raw recording", "Cancel" — read as a caption that happened to be
+     clickable. `RewritePane` had already written the diagnosis down for one
+     button and fixed that one by hand; this is the same fix as a rule, so the
+     next quiet action added anywhere gets it without anybody remembering.
+
+     The hierarchy is still three deep and still legible: primary is filled
+     with the brand orange, secondary is filled and bordered, ghost is
+     bordered alone. What ghost no longer is, is invisible. */
+  .btn-ghost {
+    background: transparent;
+    border-color: var(--edge);
+    color: var(--color-ink-300);
+  }
+  .btn-ghost:hover:not(:disabled) {
+    background: var(--color-bay-800);
+    border-color: var(--edge-strong);
+    color: var(--color-ink-100);
+  }
+
+  .btn-sm {
+    height: 28px;
+    padding: 0 10px;
+    font-size: 12px;
+  }
+
+  /* Inputs sit inset: a shade away from their surroundings, so "type here"
+     reads without a heavy border. Page grey inside a white panel does that. */
+  .input {
+    width: 100%;
+    background: var(--color-bay-900);
+    border: 1px solid var(--edge);
+    border-radius: var(--radius-control);
+    color: var(--color-ink-100);
+    font-family: inherit;
+    font-size: 13px;
+    padding: 8px 10px;
+    transition: border-color 140ms cubic-bezier(0.23, 1, 0.32, 1);
+  }
+  .input:hover {
+    border-color: var(--edge-strong);
+  }
+  .input:focus {
+    outline: none;
+    border-color: var(--edge-focus);
+  }
+  .input::placeholder {
+    color: var(--color-ink-400);
+  }
+
+  /* A preset choice. Selection uses the scope accent because these controls
+     are what steer the AI — the same family of meaning as the provenance mark. */
+  /* Left alone, a radio or a checkbox is painted in the browser's blue, which
+     is the one control on the page choosing its own colour.
+
+     ember-400 rather than the 500: a control's mark has to clear 3:1 against
+     the page to be seen, and 500 on white is 2.3. */
+  input[type="radio"],
+  input[type="checkbox"] {
+    accent-color: var(--color-ember-400);
+  }
+
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    height: 30px;
+    padding: 0 11px;
+    border-radius: 999px;
+    border: 1px solid var(--edge);
+    background: var(--color-bay-800);
+    color: var(--color-ink-300);
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 1;
+    white-space: nowrap;
+    cursor: pointer;
+    transition:
+      background-color 140ms cubic-bezier(0.23, 1, 0.32, 1),
+      border-color 140ms cubic-bezier(0.23, 1, 0.32, 1),
+      color 140ms cubic-bezier(0.23, 1, 0.32, 1),
+      transform 100ms cubic-bezier(0.23, 1, 0.32, 1);
+  }
+  .chip:hover {
+    background: var(--color-bay-750);
+    color: var(--color-ink-100);
+  }
+  .chip:active {
+    transform: scale(0.97);
+  }
+  .chip:focus-visible {
+    outline: 2px solid var(--edge-focus);
+    outline-offset: 2px;
+  }
+  /* Chosen, in the colour this product uses for what it is doing: the same
+     ember as the primary button and the selected preset. Scope blue reads as
+     "this is information about the recording" everywhere else, and a chip is
+     a choice, not a readout. */
+  .chip[data-selected="true"] {
+    background: rgba(245, 148, 41, 0.12);
+    border-color: rgba(245, 148, 41, 0.45);
+    color: var(--color-ember-600);
+  }
+
+  .eyebrow {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--color-ink-400);
+  }
+
+  /* A row you can click, and it has to look like one at rest.
+     The border used to be transparent until selected, so an unchosen section
+     read as a line of text — nothing said it could be pressed until after it
+     had been. It is drawn now, and the *selected* state is carried by fill and
+     a stronger edge rather than by the edge existing at all. The width was
+     always reserved, so nothing shifts. */
+  /* One of a set, not one of five buttons.
+     These were five equal bordered pills, which reads as five things you could
+     press rather than one question with one answer — and the selected state, a
+     slightly greyer pill, was too quiet to correct that. The selection now
+     carries the brand orange and a dot, which nothing unselected can be
+     mistaken for, and each card says where its size is good rather than only
+     how many pixels it has. */
+  .preset-card {
+    position: relative;
+    display: block;
+    width: 100%;
+    text-align: left;
+    padding: 9px 11px;
+    border-radius: var(--radius-control);
+    border: 1px solid var(--edge);
+    background: var(--color-page);
+    cursor: pointer;
+    transition:
+      background-color 140ms cubic-bezier(0.23, 1, 0.32, 1),
+      border-color 140ms cubic-bezier(0.23, 1, 0.32, 1);
+  }
+  .preset-card:hover:not(:disabled) {
+    border-color: var(--edge-strong);
+    background: var(--color-bay-800);
+  }
+  .preset-card:focus-visible {
+    outline: 2px solid var(--edge-focus);
+    outline-offset: 2px;
+  }
+  /* Present, and plainly not for pressing.
+     Faded rather than hidden: the point of showing 4K at all is that somebody
+     looking for it finds out it is coming rather than wondering whether the
+     product has it. A dashed edge says "not yet" where a solid grey one just
+     looks broken. */
+  .preset-card[data-soon] {
+    cursor: default;
+    border-style: dashed;
+    background: transparent;
+  }
+  .preset-card[data-soon] .preset-card__size {
+    color: var(--color-ink-300);
+  }
+  .preset-card[data-soon] .preset-card__use {
+    color: var(--color-ember-600);
+    font-weight: 600;
+  }
+  .preset-card[data-soon] .preset-card__dot {
+    opacity: 0.35;
+  }
+  .preset-card[data-selected="true"] {
+    border-color: var(--color-ember-500);
+    /* An inset ring rather than a second border: a 2px border would move the
+       card by a pixel on selection and shuffle the whole grid. */
+    box-shadow: inset 0 0 0 1px var(--color-ember-500);
+    background: rgba(255, 105, 0, 0.045);
+  }
+  .preset-card__size {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.2;
+    color: var(--color-ink-100);
+    font-variant-numeric: tabular-nums;
+  }
+  .preset-card__use {
+    display: block;
+    margin-top: 2px;
+    font-size: 10.5px;
+    line-height: 1.35;
+    color: var(--color-ink-400);
+  }
+  .preset-card__dot {
+    position: absolute;
+    top: 9px;
+    right: 9px;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--color-ember-500);
+    opacity: 0;
+    transition: opacity 140ms cubic-bezier(0.23, 1, 0.32, 1);
+  }
+  .preset-card[data-selected="true"] .preset-card__dot {
+    opacity: 1;
+  }
+
+  .rail-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    width: 100%;
+    padding: 8px 10px;
+    border-radius: var(--radius-control);
+    border: 1px solid var(--edge);
+    background: var(--color-page);
+    color: var(--color-ink-300);
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    text-align: left;
+    transition:
+      background-color 140ms cubic-bezier(0.23, 1, 0.32, 1),
+      border-color 140ms cubic-bezier(0.23, 1, 0.32, 1),
+      color 140ms cubic-bezier(0.23, 1, 0.32, 1);
+  }
+  .rail-item:hover {
+    background: var(--color-bay-800);
+    border-color: var(--edge-strong);
+    color: var(--color-ink-100);
+  }
+  .rail-item[data-selected="true"] {
+    background: var(--color-bay-750);
+    border-color: var(--edge-strong);
+    color: var(--color-ink-100);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/*
+ * Preset tiles replay their own entrance on hover.
+ *
+ * On hover rather than always: a grid of tiles all looping at once is a
+ * fairground, and it makes the one being looked at harder to judge. The delay
+ * comes from the preset itself, so what a tile shows is the real stagger.
+ */
+@keyframes preset-rise {
+  from {
+    transform: translateY(7px);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+@keyframes preset-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: inherit;
+  }
+}
+@keyframes preset-slide {
+  from {
+    transform: translateX(-14px);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+.group:hover .preset-bar[data-entry="rise"] {
+  animation: preset-rise 0.55s cubic-bezier(0.2, 0.8, 0.3, 1) both;
+}
+.group:hover .preset-bar[data-entry="fade"] {
+  animation: preset-fade 0.6s ease-out both;
+}
+.group:hover .preset-bar[data-entry="slide"] {
+  animation: preset-slide 0.55s cubic-bezier(0.2, 0.8, 0.3, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .group:hover .preset-bar {
+    animation: none;
+  }
+}
+
+/*
+ * The selected element's properties, sliding in over the card's.
+ *
+ * Over rather than beside: a second column would take the frame from about
+ * 840px to 540 on a 1440px screen, and a 16:9 preview at 300px tall is where
+ * judging a 38px subtitle against footage stops working. The panel changes what
+ * it shows instead of getting wider.
+ *
+ * Short and small — this is a change of view, not an entrance.
+ */
+@keyframes panel-slide-in {
+  from {
+    opacity: 0;
+    transform: translateX(10px);
+  }
+}
+
+.panel-slide {
+  animation: panel-slide-in 160ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .panel-slide {
+    animation: none;
+  }
+}

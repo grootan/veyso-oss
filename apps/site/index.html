@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light" />
+    <meta name="theme-color" content="#ffffff" />
+    <title>Veyso — Product videos. Made in minutes.</title>
+    <meta
+      name="description"
+      content="Upload a rough screen recording. Veyso cuts it, writes the script and narrates it. No recording? Start from your website. For SaaS teams with no video person."
+    />
+
+    <!-- Filled in per route by `siteOrigin.ts`. Present but empty rather than
+         absent, so the tag the prerender step will write has somewhere to go
+         and the head does not reorder between the served and rendered page. -->
+    <link rel="canonical" href="https://veyso.io/" />
+
+    <link rel="icon" href="/brand/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/brand/favicon-32.png" sizes="32x32" type="image/png" />
+    <link rel="apple-touch-icon" href="/brand/apple-touch-icon-180.png" />
+
+    <!-- Open Graph. Without these the page renders as a bare grey link in
+         Slack, LinkedIn and Product Hunt, which is where a launch goes.
+         Absolute URLs on the real domain, because crawlers reject relative
+         ones.
+
+         These said veyso.com until 2026-09-25 — a domain that does not
+         resolve — so every card shared anywhere was broken, silently, for as
+         long as the site has been up. The note that used to sit here said they
+         would need updating if the domain changed. It changed. Nobody read the
+         note, so there is a test now: `tests/site-crawlability.test.ts` fails
+         if these disagree with `src/siteOrigin.ts` or with the sitemap. -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Veyso" />
+    <meta property="og:title" content="Product videos. Made in minutes." />
+    <meta
+      property="og:description"
+      content="Upload a rough screen recording. Veyso cuts it, writes the script and narrates it. No recording? Start from your website. For SaaS teams with no video person."
+    />
+    <meta property="og:image" content="https://veyso.io/brand/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Veyso — a 14:32 raw recording cut down to a 1:30 narrated demo." />
+    <meta property="og:url" content="https://veyso.io/" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Product videos. Made in minutes." />
+    <meta
+      name="twitter:description"
+      content="Upload a rough screen recording. Veyso cuts it, writes the script and narrates it. No recording? Start from your website. For SaaS teams with no video person."
+    />
+    <meta name="twitter:image" content="https://veyso.io/brand/og-image.png" />
+
+    <!-- No analytics. A tag with a placeholder id throws console errors and
+         records nothing, so there is nothing here rather than something
+         pretending to work; add a real one when there is a real account. -->
+  </head>
+  <body>
+    <div id="root"></div>
+    <!-- Written by nginx from its own environment, so one static image serves
+         every deployment. Before the bundle, because the bundle reads it. -->
+    <script src="/config.js"></script>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

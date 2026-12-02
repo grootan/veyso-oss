@@ -1,0 +1,11 @@
+{
+  "enabled": true,
+  "duration": 5,
+  "content": {
+    "kind": "card",
+    "title": "Ready to make yours?",
+    "cta": "Get started",
+    "align": "center"
+  },
+  "script": "Try it yourself at your own pace."
+}

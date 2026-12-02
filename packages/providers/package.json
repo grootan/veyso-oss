@@ -1,0 +1,18 @@
+{
+  "name": "@veyso/providers",
+  "version": "0.1.0",
+  "type": "module",
+  "exports": "./src/index.ts",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint src"
+  },
+  "dependencies": {
+    "@veyso/core": "workspace:*",
+    "@veyso/media": "workspace:*",
+    "@anthropic-ai/sdk": "^0.117.1",
+    "openai": "^6.9.0",
+    "posthog-node": "^5.0.0",
+    "zod": "^3.24.1"
+  }
+}

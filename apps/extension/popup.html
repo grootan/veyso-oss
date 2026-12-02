@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Record</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <header>
+      <span class="mark" id="mark"></span>
+      <span class="title">Veyso</span>
+      <span class="elapsed tnum" id="elapsed" hidden>0:00</span>
+    </header>
+
+    <main>
+      <section id="idle" hidden>
+        <p class="armed" id="armed" hidden></p>
+
+        <label class="field">
+          <span>Microphone</span>
+          <select id="mic"></select>
+        </label>
+
+        <!-- Live input level. Finding out the microphone was muted after the
+             take is the single most expensive mistake this tool can allow. -->
+        <div class="meter" id="meter" hidden>
+          <canvas id="wave" width="536" height="68"></canvas>
+          <span class="meter-note" id="meter-note">Listening…</span>
+        </div>
+
+        <button class="btn primary record" id="start">
+          <span class="rec-dot"></span>
+          Start recording
+        </button>
+        <p class="hint">Chrome asks what to share — a tab, a window, or the whole screen.</p>
+      </section>
+
+      <section id="live" hidden>
+        <p class="live-note">Recording <strong id="live-name"></strong></p>
+        <button class="btn stop" id="stop">Stop and send</button>
+        <p class="hint" id="live-hint">Switching tabs is fine — the recording keeps going.</p>
+      </section>
+
+      <section id="busy" hidden>
+        <p class="hint" id="busy-note">Uploading…</p>
+      </section>
+
+      <p class="error" id="error" hidden></p>
+      <p class="done" id="done" hidden></p>
+    </main>
+
+    <footer id="footer">
+      <form class="server" id="server-form">
+        <label class="server-label" for="server-input">Your Veyso server</label>
+        <div class="server-row">
+          <input type="text" id="server-input" inputmode="url" spellcheck="false" autocomplete="off" />
+          <button class="btn quiet" id="server-save" type="submit">Save</button>
+        </div>
+        <span class="host" id="server-status" role="status"></span>
+      </form>
+    </footer>
+
+    <script src="popup.js" type="module"></script>
+  </body>
+</html>

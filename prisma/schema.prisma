@@ -1,0 +1,792 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+/**
+ * What a project is for, which decides where its card goes.
+ * The dashboard routes a finished project to the editor. A launch video has no
+ * timeline behind it — it is a page a model wrote, rendered straight to a file
+ * — so without this marker the first one to finish would open an editor onto
+ * nothing. The default is `demo`, so every project that already exists keeps
+ * behaving exactly as it did.
+ */
+enum ProjectKind {
+  demo
+  launch
+}
+
+enum ProjectStatus {
+  draft
+  uploaded
+  processing
+  ready
+  rendering
+  completed
+  failed
+}
+
+enum JobStatus {
+  queued
+  processing
+  completed
+  failed
+  cancelled
+}
+
+enum JobType {
+  process
+  script
+  voice
+  autocut
+  proxy
+  render
+  /**
+   * Re-runs the visual analysis alone, after every model was busy.
+   */
+  vision
+  /**
+   * Re-photographs the title card after the timeline has been edited.
+   * The thumbnail used to be taken once, during processing, so a project whose
+   * card was then retitled or recoloured kept showing the version nobody had
+   * edited. Its own job because it needs a browser, which the API does not
+   * have and should not grow.
+   */
+  thumbnail
+  /**
+   * Writes and renders a launch video.
+   * Its own type because it shares nothing with the others: no upload, no
+   * transcript, no timeline — a model writes a page and the renderer samples
+   * it.
+   */
+  launch
+  /**
+   * Translates a finished video's lines into one language.
+   */
+  translate
+  /**
+   * Speaks a reviewed translation and renders that language's video.
+   */
+  language_voice
+}
+
+enum SceneType {
+  head
+  body
+  end
+}
+
+enum AssetKind {
+  source
+  /**
+   * A constant-frame-rate, downscaled copy of the source, for the editor preview.
+   */
+  proxy
+  /**
+   * A contact sheet of evenly spaced frames, for sync-point thumbnails.
+   */
+  filmstrip
+  /**
+   * The recording with dead stretches removed; replaces `source` when present.
+   */
+  edit
+  audio
+  voice
+  music
+  image
+  thumbnail
+  /**
+   * A font file uploaded for a card. Travels with the timeline that names it.
+   */
+  font
+  render
+  /**
+   * The English video's narration-free master, kept so a language can be
+   * voiced over it.
+   */
+  master
+  /**
+   * A subtitle file, VTT or SRT, for one language.
+   */
+  subtitle
+  /**
+   * The spoken text of one language, as plain text.
+   */
+  script
+  /**
+   * A launch film's picture as it was made: the page the model wrote, or the
+   * brief the template drew. Kept so its words can be translated later.
+   */
+  page
+  /**
+   * The source recording as an MP4 anyone can open, made when the source is in
+   * a format they cannot (the Chrome extension records WebM). What "Download
+   * raw recording" saves; the source itself is never changed.
+   */
+  original
+}
+
+enum ActionType {
+  click
+  typing
+  scroll
+  navigation
+  selection
+  hover
+  unknown
+}
+
+enum ActionSource {
+  metadata
+  vision
+  manual
+}
+
+model Project {
+  id             String        @id @default(uuid())
+  name           String
+  status         ProjectStatus @default(draft)
+  kind           ProjectKind   @default(demo)
+  tone           String?
+  audience       String?
+  /**
+   * What kind of video this is — a walkthrough, a release note, a support
+   * answer. Held as the id from `videoPurposes` rather than its label, so
+   * rewording a chip does not orphan every project that chose it.
+   */
+  purpose        String?
+  /// The words every translation keeps exactly as written, once the customer edits the list; null means found from the script.
+  keepTerms      Json?
+  instructions   String?
+  /**
+   * A replacement for the built-in narration prompt, when someone has edited it.
+   * Null means the default, and the default is the one place it is defined —
+   * copying it in here at project creation would freeze every project on
+   * whatever the wording happened to be that day.
+   */
+  scriptPrompt   String?
+  /**
+   * Overrides the script model for this project only. Null means "use the
+   * Anthropic model chosen in Settings", so changing that default moves every
+   * project that has not deliberately opted out.
+   */
+  scriptModel    String?
+  /**
+   * Ranges of the recording auto-cut decided to keep, or null when the whole
+   * thing plays. Stored rather than applied to the transcript and actions so
+   * those stay true to the original and turning it off costs nothing.
+   */
+  cutPlan        Json?
+  /**
+   * What a visual model saw, cached so a retry does not pay for it twice.
+   * The most expensive call in the pipeline and the least likely to change:
+   * the recording is fixed, so its description is too. Cleared only when the
+   * recording is replaced.
+   */
+  videoAnalysis  Json?
+  /// What OpenAI Decisions said about each second: raw waiting/still scores,
+  /// read by cut planning when CUT_SOURCE=frames. Cleared with videoAnalysis.
+  frameJudgement Json?
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+
+  assets         VideoAsset[]
+  transcript     Transcript?
+  scripts        Script[]
+  scenes         Scene[]
+  actions        Action[]
+  voice          VoiceAsset[]
+  timeline       Timeline?
+  revisions      TimelineRevision[]
+  jobs           Job[]
+  renders        RenderJob[]
+  usage          UsageEvent[]
+  stepRuns       StepRun[]
+  launchVersions LaunchVersion[]
+  languages      VideoLanguage[]
+  share          Share?
+
+  @@index([updatedAt])
+}
+
+model VideoAsset {
+  id              String    @id @default(uuid())
+  projectId       String
+  key             String    @unique
+  filename        String
+  mimeType        String
+  sizeBytes       BigInt
+  durationSeconds Float?
+  width           Int?
+  height          Int?
+  fps             Float?
+  kind            AssetKind @default(source)
+  createdAt       DateTime  @default(now())
+
+  project Project        @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  voice   VoiceAsset[]
+  outputs RenderOutput[]
+
+  @@index([projectId, kind])
+}
+
+model Transcript {
+  id        String   @id @default(uuid())
+  projectId String   @unique
+  provider  String
+  language  String?
+  text      String
+  createdAt DateTime @default(now())
+
+  project  Project             @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  segments TranscriptSegment[]
+}
+
+model TranscriptSegment {
+  id           String @id @default(uuid())
+  transcriptId String
+  index        Int
+  start        Float
+  end          Float
+  text         String
+  confidence   Float?
+
+  transcript Transcript @relation(fields: [transcriptId], references: [id], onDelete: Cascade)
+
+  @@unique([transcriptId, index])
+  @@index([transcriptId, start])
+}
+
+model Script {
+  id        String   @id @default(uuid())
+  projectId String
+  version   Int      @default(1)
+  provider  String
+  model     String?
+  tone      String?
+  audience  String?
+  /**
+   * The decision list this script came from, when the provider produced one.
+   * Kept whole rather than flattened into the Scene rows: the reasons and
+   * confidences are what make a past edit reviewable, and a column per field
+   * would have to grow every time the document does. Null for scripts written
+   * before the EDL existed, and for providers that return only narration.
+   */
+  edl       Json?
+  /**
+   * Words the same pass wrote for the HEAD and END cards, when it offered any.
+   * Kept beside the narration rather than written straight onto the timeline:
+   * they are a suggestion the rebuild applies only to a card nobody has
+   * written, and a rebuild has to be able to ask for them again.
+   */
+  cards     Json?
+  isCurrent Boolean  @default(true)
+  createdAt DateTime @default(now())
+
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  scenes  Scene[]
+
+  @@unique([projectId, version])
+  @@index([projectId, isCurrent])
+}
+
+model Scene {
+  id          String    @id @default(uuid())
+  projectId   String
+  scriptId    String?
+  type        SceneType @default(body)
+  index       Int
+  script      String    @default("")
+  sourceStart Float?
+  sourceEnd   Float?
+  /**
+   * Silence held before this line is spoken, in seconds. The narration waits;
+   * the recording plays on underneath it.
+   */
+  pauseBefore Float     @default(0)
+  duration    Float     @default(0)
+  config      Json      @default("{}")
+  createdAt   DateTime  @default(now())
+
+  project   Project      @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  scriptRef Script?      @relation(fields: [scriptId], references: [id], onDelete: Cascade)
+  voice     VoiceAsset[]
+
+  @@index([projectId, index])
+}
+
+model Action {
+  id            String       @id @default(uuid())
+  projectId     String
+  timestamp     Float
+  type          ActionType   @default(unknown)
+  source        ActionSource @default(vision)
+  label         String?
+  x             Float?
+  y             Float?
+  width         Float?
+  height        Float?
+  focusMode     String       @default("zoom-cursor")
+  zoom          Float        @default(1.35)
+  focusDuration Float        @default(1.5)
+  confidence    Float?
+  createdAt     DateTime     @default(now())
+
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  @@index([projectId, timestamp])
+}
+
+model VoiceAsset {
+  id              String   @id @default(uuid())
+  projectId       String
+  sceneId         String?
+  /**
+   * "head" or "end" for a bookend card's narration, null for a body line.
+   * A column rather than a reserved `sceneId`: the reader looked for
+   * `sceneId: "head"`, which no writer could ever produce, because `sceneId` is
+   * a foreign key to a uuid. Giving the cards real Scene rows would have made
+   * the key work and put two non-script rows into every scene query in the
+   * codebase — including the one that decides what to voice.
+   */
+  bookend         String?
+  assetId         String?
+  provider        String
+  voiceId         String
+  text            String
+  textHash        String
+  durationSeconds Float    @default(0)
+  createdAt       DateTime @default(now())
+
+  project Project     @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  scene   Scene?      @relation(fields: [sceneId], references: [id], onDelete: SetNull)
+  asset   VideoAsset? @relation(fields: [assetId], references: [id], onDelete: SetNull)
+
+  @@index([projectId, textHash])
+  @@index([projectId, bookend])
+}
+
+model Timeline {
+  id        String   @id @default(uuid())
+  projectId String   @unique
+  version   Int      @default(1)
+  data      Json
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+}
+
+model TimelineRevision {
+  id        String   @id @default(uuid())
+  projectId String
+  version   Int
+  data      Json
+  createdBy String   @default("system")
+  createdAt DateTime @default(now())
+
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  @@unique([projectId, version])
+  @@index([projectId, createdAt])
+}
+
+model Job {
+  id           String    @id @default(uuid())
+  projectId    String
+  type         JobType
+  status       JobStatus @default(queued)
+  step         String?
+  progress     Float     @default(0)
+  payload      Json      @default("{}")
+  attemptCount Int       @default(0)
+  maxAttempts  Int       @default(3)
+  error        String?
+  /**
+   * The `AppError.code` behind `error`, when there was one.
+   * The message alone is not enough to know what to offer. Two failures can
+   * both be red boxes on the project screen while only one has a button —
+   * matching on the prose to tell them apart would break the first time
+   * somebody reworded it.
+   */
+  errorCode    String?
+  /**
+   * What the job made that is worth showing, beyond its files.
+   * Only a launch job writes one today: the voice-over it read and the prompts
+   * Claude was given, so the page can show the script for editing and the
+   * prompts for checking. Separate from `payload`, which is what the job was
+   * asked to do — mixing the two would let a regeneration read last time's
+   * output back as this time's instruction.
+   */
+  result       Json?
+  lockedAt     DateTime?
+  startedAt    DateTime?
+  completedAt  DateTime?
+  failedAt     DateTime?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  project   Project      @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  renderJob RenderJob?
+  stepRuns  StepRun[]
+  failures  JobFailure[]
+
+  @@index([status, createdAt])
+  @@index([projectId, type])
+}
+
+model RenderJob {
+  id               String   @id @default(uuid())
+  projectId        String
+  jobId            String   @unique
+  width            Int      @default(1920)
+  height           Int      @default(1080)
+  fps              Int      @default(30)
+  format           String   @default("mp4")
+  codec            String   @default("h264")
+  crf              Int      @default(18)
+  timelineSnapshot Json
+  createdAt        DateTime @default(now())
+
+  project Project       @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  job     Job           @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  output  RenderOutput?
+
+  @@index([projectId, createdAt])
+}
+
+/**
+ * One provider call, with its estimated cost.
+ * The quantity is kept next to the cost so a project can be recosted when a
+ * price changes, rather than carrying a figure that silently goes stale.
+ */
+model UsageEvent {
+  id           String   @id @default(uuid())
+  projectId    String
+  provider     String
+  kind         String
+  /**
+   * What the call was for: transcription, script_generation, cut_planning,
+   * narration. `kind` predates this and is kept so existing rows and the
+   * dashboard's grouping still mean what they meant; `operation` is the finer
+   * distinction, and it exists because script writing and cut planning are the
+   * same `kind` billed to the same model and are otherwise indistinguishable.
+   */
+  operation    String?
+  /**
+   * The job that made the call, so a cost can be traced back to a run.
+   */
+  jobId        String?
+  model        String?
+  quantity     Float
+  unit         String
+  inputTokens  Int?
+  outputTokens Int?
+  costUsd      Float    @default(0)
+  createdAt    DateTime @default(now())
+
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  @@index([projectId])
+  @@index([jobId])
+}
+
+model RenderOutput {
+  id              String   @id @default(uuid())
+  renderJobId     String   @unique
+  assetId         String?
+  key             String
+  sizeBytes       BigInt   @default(0)
+  durationSeconds Float    @default(0)
+  createdAt       DateTime @default(now())
+
+  renderJob RenderJob   @relation(fields: [renderJobId], references: [id], onDelete: Cascade)
+  asset     VideoAsset? @relation(fields: [assetId], references: [id], onDelete: SetNull)
+}
+
+/**
+ * Provider configuration set from the settings page.
+ * One row, always. A settings table with an id column is a small lie — there is
+ * no second configuration and never will be — but Prisma needs a primary key,
+ * so the id is pinned to a constant and every read goes through `upsert`.
+ * Keys are stored encrypted (AES-256-GCM) rather than in plain text. The
+ * threat this addresses is not someone with root on the box, who has already
+ * won; it is the ordinary ways a database leaves a machine — a pg_dump in a
+ * backup bucket, a copied volume, a screen-shared psql session.
+ * Environment variables remain the fallback. Anything set here wins, because a
+ * setting you typed into a page that then did nothing is worse than no page.
+ */
+model Setting {
+  id                String  @id @default("singleton")
+  /**
+   * The workspace's default look and voice — palette, fonts, logo, tone.
+   * One JSON column rather than a column per field: this is a document the
+   * editor reads whole and writes whole, and it will grow. Nothing in it is a
+   * credential, so unlike the keys below it is stored in the clear.
+   */
+  brandKit          Json?
+  openaiApiKey      String?
+  elevenLabsApiKey  String?
+  /**
+   * The narrator used when a project has not chosen one of its own. Stored in
+   * the clear: a voice id names a catalogue entry, it is not a credential.
+   */
+  elevenLabsVoiceId String?
+  /**
+   * eleven_multilingual_v2 unless changed.
+   */
+  elevenLabsModel   String?
+  elevenLabsFormat  String?
+
+  /**
+   * Whether credentials come from one account per vendor, or from OpenRouter
+   * for the language work. Null means individual, which is what every project
+   * created before this existed was using.
+   */
+  providerMode String?
+
+  /**
+   * Visual analysis. Encrypted, like every other key here.
+   */
+  geminiApiKey String?
+  geminiModel  String?
+
+  /**
+   * Script and edit decisions.
+   */
+  anthropicApiKey String?
+  anthropicModel  String?
+
+  /**
+   * One account for the language work, when providerMode is "openrouter".
+   */
+  openrouterApiKey      String?
+  openrouterVideoModel  String?
+  openrouterScriptModel String?
+  /**
+   * Whisper. Global only: it runs once at ingest, before a project exists to configure.
+   */
+  transcriptionModel    String?
+
+  updatedAt DateTime @updatedAt
+}
+
+/**
+ * One failed try of a job, kept for debugging.
+ * `Job.error` holds only the latest try's message, and a retry overwrites it;
+ * this keeps every try's message, code, stack and the error's own details.
+ * Deleted with the job, and after 90 days by the worker.
+ */
+model JobFailure {
+  id        String   @id @default(uuid())
+  jobId     String
+  /**
+   * job.attemptCount when it failed.
+   */
+  attempt   Int
+  step      String?
+  message   String
+  code      String?
+  retryable Boolean
+  /**
+   * At most 8 KB.
+   */
+  stack     String?
+  /**
+   * The error's `details`, at most 8 KB once serialised.
+   */
+  details   Json?
+  createdAt DateTime @default(now())
+
+  job Job @relation(fields: [jobId], references: [id], onDelete: Cascade)
+
+  @@index([jobId, createdAt])
+  @@index([createdAt])
+}
+
+enum StepRunStatus {
+  running
+  completed
+  failed
+  skipped
+}
+
+/**
+ * One run of one pipeline step.
+ * The project's status reconstructs which steps are done from whether their
+ * output exists, which cannot say when a step ran, how long it took, or that it
+ * ran a second time and changed the words. This table is that record.
+ */
+model StepRun {
+  id            String        @id @default(uuid())
+  projectId     String
+  jobId         String
+  /**
+   * job.attemptCount at the time of the run, so a retry does not overwrite the failure before it.
+   */
+  attempt       Int           @default(0)
+  step          String
+  status        StepRunStatus @default(running)
+  startedAt     DateTime      @default(now())
+  finishedAt    DateTime?
+  durationMs    Int?
+  /**
+   * Counts and identifiers. Small, and kept for the life of the project.
+   */
+  summary       Json          @default("{}")
+  /**
+   * The artifact this run produced. Nulled once ten newer runs of the step exist.
+   */
+  snapshot      Json?
+  /**
+   * Size of the snapshot when it was written; nulled with it. Also the only measure of how big these get.
+   */
+  snapshotBytes Int?
+  error         String?
+
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  job     Job     @relation(fields: [jobId], references: [id], onDelete: Cascade)
+
+  @@index([projectId, startedAt])
+  @@index([projectId, step, startedAt])
+}
+
+/// One version of a launch video: what was asked for, the film it produced,
+/// and what it cost. The last five `ready` ones are kept; older ones become
+/// `removed` and lose their files. Numbers are never reused.
+model LaunchVersion {
+  id               String          @id @default(uuid())
+  projectId        String
+  project          Project         @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  number           Int
+  jobId            String          @unique
+  /// What the customer asked for, or "Your script edits", or "First version".
+  request          String
+  /// The chat reply saying what changed; null until the revision call answers.
+  summary          String?
+  /// The narration this version speaks.
+  script           String?
+  videoKey         String?
+  thumbnailKey     String?
+  durationSeconds  Float?
+  /// making | ready | failed | removed
+  status           String
+  createdAt        DateTime        @default(now())
+  removedAt        DateTime?
+  /// The page (or brief) the picture was drawn from, kept to translate its words; null for a film made before it was kept.
+  pageKey          String?
+  /// "page" (HTML the model wrote) or "brief" (the template's JSON).
+  pageKind         String?
+  /// The look it was made in, which names the fonts a translated page is drawn with.
+  templateId       String?
+  /// How many characters of English the picture shows, for deciding whether a picture has words to translate.
+  screenCharacters Int?
+  /// A page's words as a viewer sees them, read off the screen when it was swept: a JSON array of strings, numbers as {1}, {2}….
+  screenTexts      Json?
+  languages        VideoLanguage[]
+  shares           Share[]
+
+  @@unique([projectId, number])
+  @@index([projectId, status])
+}
+
+/// One language of a finished video: its translated lines, its files and what
+/// it was made from. Out of date is worked out, not stored: the fingerprint
+/// differs from the English's current one.
+model VideoLanguage {
+  id                String         @id @default(uuid())
+  projectId         String
+  project           Project        @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  launchVersionId   String?
+  launchVersion     LaunchVersion? @relation(fields: [launchVersionId], references: [id], onDelete: Cascade)
+  /// BCP 47, from the language table in @veyso/core.
+  language          String
+  /// translating | review | voicing | ready | failed
+  status            String
+  sourceFingerprint String
+  /// Each line's English, translation, budget, timing and whether it ran long.
+  lines             Json           @default("[]")
+  /// "voice": voice and subtitles. "video": also the words Veyso draws on screen.
+  depth             String         @default("voice")
+  /// The translated on-screen texts of a whole-video language: { id, kind, english, text, edited, runsLong }[].
+  texts             Json           @default("[]")
+  /// The version a made language had when it was asked to be made again
+  /// ({ lines, texts, depth, sourceFingerprint }), kept until the
+  /// new voice lands, so a remake that is discarded or fails goes back to it.
+  made              Json?
+  videoKey          String?
+  audioKey          String?
+  vttKey            String?
+  srtKey            String?
+  scriptKey         String?
+  jobId             String?
+  error             String?
+  createdAt         DateTime       @default(now())
+  updatedAt         DateTime       @updatedAt
+
+  @@unique([projectId, launchVersionId, language])
+  @@index([projectId, status])
+}
+
+/// A finished video, published as a link and an embed. One per project,
+/// created the first time the Share section is opened. Unpublishing keeps the
+/// slug, so publishing again brings the same link back; "New link" replaces it.
+model Share {
+  id                 String         @id @default(uuid())
+  projectId          String         @unique
+  project            Project        @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  slug               String         @unique
+  published          Boolean        @default(false)
+  /// Launch films only: the version shared. Null for a demo, or when it was deleted.
+  launchVersionId    String?
+  launchVersion      LaunchVersion? @relation(fields: [launchVersionId], references: [id], onDelete: SetNull)
+  /// "viewer": the viewer's language, else English. "source": always English.
+  startIn            String         @default("viewer")
+  subtitlesWhenMuted Boolean        @default(true)
+  emailGate          Boolean        @default(false)
+  createdAt          DateTime       @default(now())
+  updatedAt          DateTime       @updatedAt
+  views              ShareView[]
+  leads              ShareLead[]
+}
+
+/// One viewing, counted after three seconds of playback. No IP, no user agent.
+model ShareView {
+  id              String     @id @default(uuid())
+  shareId         String
+  share           Share      @relation(fields: [shareId], references: [id], onDelete: Cascade)
+  /// A random id the player keeps in the viewer's browser; no identity.
+  viewerId        String
+  /// "link" or "embed".
+  surface         String
+  /// The last language watched.
+  language        String
+  watchedSeconds  Float      @default(0)
+  durationSeconds Float
+  leadId          String?
+  lead            ShareLead? @relation(fields: [leadId], references: [id], onDelete: SetNull)
+  startedAt       DateTime   @default(now())
+  updatedAt       DateTime   @updatedAt
+
+  @@index([shareId, startedAt])
+  @@index([leadId])
+}
+
+/// One email per share, from the email gate.
+model ShareLead {
+  id          String      @id @default(uuid())
+  shareId     String
+  share       Share       @relation(fields: [shareId], references: [id], onDelete: Cascade)
+  email       String
+  /// The language the viewer started in.
+  language    String
+  firstSeenAt DateTime    @default(now())
+  lastSeenAt  DateTime    @default(now())
+  views       ShareView[]
+
+  @@unique([shareId, email])
+}

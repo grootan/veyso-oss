@@ -1,0 +1,19 @@
+{
+  "name": "@veyso/renderer",
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch src/index.ts",
+    "start": "tsx src/index.ts",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint src"
+  },
+  "dependencies": {
+    "@veyso/core": "workspace:*",
+    "@veyso/media": "workspace:*",
+    "@veyso/remotion": "workspace:*",
+    "@remotion/bundler": "4.0.513",
+    "@remotion/renderer": "4.0.513"
+  },
+  "exports": "./src/index.ts"
+}

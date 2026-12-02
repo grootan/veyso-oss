@@ -1,0 +1,20 @@
+# syntax=docker/dockerfile:1
+#
+# Development image: one image for every service, with FFmpeg and Chromium
+# present so any of them can be the one you are hacking on. Source is bind
+# mounted by docker-compose, so this layer only has to hold dependencies.
+FROM node:22-bookworm-slim
+
+ENV PNPM_HOME=/pnpm \
+    PATH=/pnpm:$PATH \
+    REMOTION_BROWSER_EXECUTABLE=/usr/bin/chromium \
+    REMOTION_GL=swangle
+
+RUN corepack enable \
+    && apt-get update \
+    && apt-get install -y --no-install-recommends \
+        ffmpeg chromium ca-certificates openssl fonts-liberation fonts-dejavu-core fonts-noto-color-emoji \
+    && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /app
+CMD ["pnpm", "dev"]
