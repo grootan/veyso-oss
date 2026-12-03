@@ -3,7 +3,6 @@ export * from "./secrets.js";
 export * from "./settings.js";
 export * from "./queue.js";
 export * from "./stale.js";
-export * from "./pending-work.js";
 export * from "./purge.js";
 export * from "./language-source.js";
 export * from "./eta.js";

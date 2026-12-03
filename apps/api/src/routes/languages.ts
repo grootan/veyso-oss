@@ -40,7 +40,7 @@ import {
   type TimelineLanguageLine,
   keepsScreenMarks,
 } from "@veyso/core";
-import { Prisma, cancelDeadJob, jobCannotFinish, jobQueue, loadDemoSource, prisma } from "@veyso/database";
+import { Prisma, cancelDeadJob, jobCannotFinish, loadDemoSource, prisma } from "@veyso/database";
 import { contentDisposition, createStorage } from "@veyso/media";
 import { etaOf, typicalNow } from "../eta.js";
 import { signZipLink, verifyZipLink } from "../download-link.js";
@@ -725,8 +725,6 @@ export async function registerLanguageRoutes(app: FastifyInstance): Promise<void
         }
         return made;
       });
-      // Written in a transaction, not through enqueue: say so, so a stopped worker wakes.
-      jobQueue.announce();
     } catch (error) {
       // Two requests for the same new language: the second breaks the unique
       // index and its whole transaction, jobs included, never was.
@@ -935,8 +933,6 @@ export async function registerLanguageRoutes(app: FastifyInstance): Promise<void
       });
       if (moved.count === 0) throw new LanguageMovedError();
     });
-    // Written in a transaction, not through enqueue: say so, so a stopped worker wakes.
-    jobQueue.announce();
 
     const saved = await prisma.videoLanguage.findUniqueOrThrow({ where: { id: row.id } });
     return reply.code(202).send({ language: toLanguageView(saved, source.fingerprint) });
@@ -990,8 +986,6 @@ export async function registerLanguageRoutes(app: FastifyInstance): Promise<void
       });
       if (moved.count === 0) throw new LanguageMovedError();
     });
-    // Written in a transaction, not through enqueue: say so, so a stopped worker wakes.
-    jobQueue.announce();
 
     const saved = await prisma.videoLanguage.findUniqueOrThrow({ where: { id: row.id } });
     return reply.code(202).send({ language: toLanguageView(saved, source.fingerprint) });

@@ -20,18 +20,13 @@ import { readCutSourceSetting } from "./cut-source.js";
 import { failVersion } from "./versions.js";
 import { SWEEP_EVERY_MS, sweepDeadJobs } from "./dead-jobs.js";
 import { maybeSweepJobFailures } from "./job-failure-sweep.js";
-import { idleExitMsFrom } from "./idle.js";
 import { createPoller } from "./poll.js";
 
 const POLL_INTERVAL_MS = Number(process.env.WORKER_POLL_MS ?? 1500);
-/** How long a worker with nothing to do waits before stopping itself; 0 is never. */
-const IDLE_EXIT_MS = idleExitMsFrom(process.env);
 
 let shuttingDown = false;
 /** When the poll loop last ran. A worker that has stopped polling is not alive. */
 let lastTickAt = Date.now();
-/** Set by `main`: how the poll loop asks for the same graceful stop a SIGTERM gets. */
-let requestShutdown: ((reason: string) => void) | null = null;
 
 /**
  * Decides whether a failure is worth another attempt. Provider timeouts and
@@ -133,18 +128,11 @@ function maybeSweep(): void {
     });
 }
 
-/** Claims jobs, stopping itself when idle (see poll.ts). */
+/** Claims jobs (see poll.ts). */
 const poller = createPoller({
   concurrency: () => limits.workerConcurrency,
   claimJob: () => jobQueue.claim(),
   runJob,
-  sweeping: () => sweeping,
-  idleExitMs: IDLE_EXIT_MS,
-  now: () => Date.now(),
-  onIdle: () => {
-    console.info(`[worker] idle for ${Math.round(IDLE_EXIT_MS / 60_000)}m, stopping`);
-    requestShutdown?.("idle");
-  },
 });
 
 async function tick(): Promise<void> {
@@ -193,11 +181,6 @@ async function main(): Promise<void> {
   // A misspelt switch fails here, at deploy, rather than quietly cutting the old way.
   console.info(`[worker] cuts from ${readCutSourceSetting()}`);
   console.info(`[worker] ready (concurrency ${limits.workerConcurrency})`);
-  console.info(
-    IDLE_EXIT_MS > 0
-      ? `[worker] stops itself after ${Math.round(IDLE_EXIT_MS / 60_000)}m idle`
-      : "[worker] idle stop off",
-  );
   const liveness = startLiveness();
 
   // Health signal for the container: the file's mtime tracks the last poll.
@@ -227,9 +210,6 @@ async function main(): Promise<void> {
     process.exit(0);
   };
 
-  // An idle stop is the same graceful stop, ending in exit 0, which the
-  // on-failure restart policy leaves stopped.
-  requestShutdown = (reason) => void shutdown(reason);
   process.on("SIGTERM", () => void shutdown("SIGTERM"));
   process.on("SIGINT", () => void shutdown("SIGINT"));
 }
