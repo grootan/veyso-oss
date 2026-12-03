@@ -236,8 +236,6 @@ async function createVersion(
       await tx.project.update({ where: { id }, data: { status: "processing" } });
       return { versionId: version.id, jobId: job.id, number };
     });
-    // Written in a transaction, not through enqueue: say so, so a stopped worker wakes.
-    jobQueue.announce();
     return made;
   } catch (error) {
     if ((error as { code?: string }).code === "P2002") {

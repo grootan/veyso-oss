@@ -1573,8 +1573,6 @@ export async function registerProjectRoutes(app: FastifyInstance): Promise<void>
       });
       return { job: createdJob, renderJob: createdRender };
     });
-    // Written in a transaction, not through enqueue: say so, so a stopped worker wakes.
-    jobQueue.announce();
 
     return reply.code(202).send({ id: renderJob.id, jobId: job.id, status: "queued" });
   });
@@ -1671,7 +1669,6 @@ export async function registerProjectRoutes(app: FastifyInstance): Promise<void>
       const { renderJob, asset } = await prisma.$transaction(async (tx) => {
         // Completed on creation: there is nothing for the worker to do, and a
         // queued job would be one it picks up and renders all over again.
-        // no announce: completed, so no worker needs waking for it.
         const createdJob = await tx.job.create({
           data: {
             projectId: id,

@@ -22,12 +22,6 @@ export interface JobQueue {
   progress(jobId: string, step: string, progress: number): Promise<boolean>;
   /** Asks a queued or running job to stop. False if it had already finished. */
   cancel(jobId: string): Promise<boolean>;
-  /** Calls `listener` after each job is written; the returned function stops it.
-   *  A listener that throws is logged, never felt by whoever added the job. */
-  onEnqueued(listener: () => void): () => void;
-  /** Tells the listeners about jobs written some other way — `tx.job.create`
-   *  inside a transaction — once that transaction has committed. */
-  announce(): void;
 }
 
 export interface EnqueueInput {
@@ -127,15 +121,6 @@ export async function failDeadJobs(options: { projectIds?: string[] } = {}): Pro
 }
 
 export class PostgresJobQueue implements JobQueue {
-  private readonly listeners = new Set<() => void>();
-
-  onEnqueued(listener: () => void): () => void {
-    this.listeners.add(listener);
-    return () => {
-      this.listeners.delete(listener);
-    };
-  }
-
   async enqueue(input: EnqueueInput): Promise<Job> {
     const job = await prisma.job.create({
       data: {
@@ -145,18 +130,7 @@ export class PostgresJobQueue implements JobQueue {
         maxAttempts: input.maxAttempts ?? Number(process.env.JOB_MAX_ATTEMPTS ?? 3),
       },
     });
-    this.announce();
     return job;
-  }
-
-  announce(): void {
-    for (const listener of this.listeners) {
-      try {
-        listener();
-      } catch (error) {
-        console.error("[queue] enqueue listener failed", error);
-      }
-    }
   }
 
   /**
