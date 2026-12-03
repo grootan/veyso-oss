@@ -63,28 +63,43 @@ Every external capability sits behind an interface, and each one falls back to a
 mock when its key is missing. A partial configuration degrades to something that
 still works rather than failing at the first step.
 
-| Capability       | Default implementation                       | Environment                                     |
-| ---------------- | -------------------------------------------- | ----------------------------------------------- |
-| Transcription    | OpenAI Whisper                               | `OPENAI_API_KEY`                                |
-| Script           | Anthropic                                    | `ANTHROPIC_API_KEY`, `ANTHROPIC_MODEL`          |
-| Cut planning     | Follows the script; `CUT_PROVIDER` to switch | `CUT_PROVIDER`, `CUT_MODEL`                     |
-| Voice            | ElevenLabs                                   | `ELEVENLABS_API_KEY` (voice chosen in Settings) |
-| Action detection | FFmpeg scene analysis (no vision model)      | —                                               |
-| Storage          | Local filesystem                             | `LOCAL_STORAGE_PATH`                            |
+Keys and models are set in `.env` and nowhere else; the settings page holds only
+the brand kit and the default narrator. `.env.example` lists every variable with
+a note on what it does.
 
-Set `PROVIDERS=mock` to force mocks even when keys are present.
+| Capability      | Default implementation                        | Key                  | Model (default)                                                                                    |
+| --------------- | --------------------------------------------- | -------------------- | -------------------------------------------------------------------------------------------------- |
+| Script          | Anthropic                                     | `ANTHROPIC_API_KEY`  | `ANTHROPIC_MODEL` (`claude-opus-5`); `SCRIPT_MODEL` overrides it for the script alone              |
+| Cut planning    | Follows the script; `CUT_PROVIDER` to switch  | as chosen            | `CUT_MODEL`; `CUT_PROVIDER=decisions` uses OpenAI Decisions (`gpt-6-luna`)                         |
+| Transcription   | OpenAI Whisper                                | `OPENAI_API_KEY`     | `TRANSCRIPTION_MODEL` (`whisper-1`)                                                                |
+| Screen analysis | Gemini, from frames sampled at scene changes  | `GEMINI_API_KEY`     | `GEMINI_MODEL` (falls back through `gemini-flash-latest`, `gemini-3.5-flash`, `gemini-pro-latest`) |
+| Voice           | ElevenLabs                                    | `ELEVENLABS_API_KEY` | `ELEVENLABS_MODEL_ID` (`eleven_multilingual_v2`); voice from `ELEVENLABS_VOICE_ID` or Settings     |
+| Storage         | Local filesystem, or any S3-compatible bucket | `S3_*`               | —                                                                                                  |
 
-Keys and model choices can also be set from **Settings** in the app, which
-stores them encrypted and takes precedence over the environment. Each field
-shows where its current value came from, so an inherited key and a saved one are
-never confused. The script model can be overridden per project from the editor,
-next to the narrator.
+Without `ANTHROPIC_API_KEY` no script is written: a run is refused rather than
+filled with placeholder narration. Without `GEMINI_API_KEY` the pipeline falls
+back to FFmpeg scene detection, which can tell that the picture changed but not
+what it changed to. That is enough to cut against, but a recording with no
+commentary needs Gemini to produce a script at all.
+
+**OpenRouter.** Set `PROVIDER_MODE=openrouter` and `OPENROUTER_API_KEY` to send
+the language work through one key; `OPENROUTER_SCRIPT_MODEL` picks the model.
+Transcription and voice still use OpenAI and ElevenLabs, and screen analysis is
+off in this mode.
+
+**Fixed models.** Launch films and translations use `claude-opus-5-5`, and
+reading a product website uses `claude-sonnet-5-5`. These are pinned in
+`packages/providers/src/llm/` rather than configurable, and use
+`ANTHROPIC_API_KEY`.
+
+Set `PROVIDERS=mock` to force mocks even when keys are present. The project list
+estimates each project's provider spend from the `RATE_*` prices in `.env`.
 
 **Action detection has two modes.** If your recorder can emit interaction
 metadata, `POST /api/projects/:id/actions` and it is used verbatim — it knows
 what was clicked, which no amount of analysis can recover. Otherwise the
 FFmpeg-based detector finds the moments the picture changes sharply and you
-place the focus box in the editor. The core never depends on a vision model.
+place the focus box in the editor.
 
 ---
 
