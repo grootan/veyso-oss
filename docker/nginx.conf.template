@@ -1,0 +1,127 @@
+# Serves the built portal and proxies everything the browser needs from the API,
+# so the app is a single origin and no API URL is baked into the bundle.
+#
+# A template, not a finished config: the same image runs under Compose, where
+# the API is a container called `api` behind Docker's embedded DNS, and on Fly,
+# where it is a separate app behind Fly's. nginx's own entrypoint expands it
+# through envsubst at startup, and NGINX_ENVSUBST_FILTER holds that to names
+# beginning VEYSO_ so nothing touches nginx's own $host and $request_uri. The
+# defaults are set in the Dockerfile and are the Compose ones, so building and
+# running this image with no environment at all still works.
+server {
+    listen 8080;
+    server_name _;
+    root /usr/share/nginx/html;
+
+    # Whoever the platform's DNS is. Combined with the variable in proxy_pass
+    # below, this re-resolves the API's address instead of caching the one it
+    # saw at startup — otherwise restarting the API breaks the proxy until
+    # nginx is restarted too, which on Fly is every single deploy.
+    resolver ${VEYSO_RESOLVER};
+    set $api_upstream ${VEYSO_API_UPSTREAM};
+
+    # Uploads are large; the API enforces the real limit.
+    client_max_body_size 2048m;
+
+    # The one thing the bundle cannot know at build time.
+    #
+    # The portal is a static build shipped as a single image for every
+    # environment, so the analytics key cannot be compiled into it — this hands
+    # it over at run time instead, from the same nginx environment that already
+    # decides where the API is. Empty when nothing is configured, which loads no
+    # analytics at all.
+    location = /config.js {
+        default_type application/javascript;
+        add_header Cache-Control "no-store";
+        return 200 'window.VEYSO_CONFIG={posthogKey:"${VEYSO_POSTHOG_KEY}",posthogHost:"${VEYSO_POSTHOG_HOST}"};';
+    }
+
+    location = /healthz {
+        access_log off;
+        return 200 "ok\n";
+    }
+
+    location /api/ {
+        # With a variable in proxy_pass nginx no longer appends the path, so it
+        # is passed explicitly.
+        proxy_pass $api_upstream$request_uri;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        # Uploads stream straight through rather than buffering to disk first.
+        proxy_request_buffering off;
+        proxy_read_timeout 600s;
+    }
+
+    # Media is served with range requests, so buffering must stay off here too
+    # or seeking in the player stalls.
+    location /assets/ {
+        proxy_pass $api_upstream$request_uri;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header Range $http_range;
+        proxy_buffering off;
+        # On object storage the API answers with a 302 to a signed bucket URL,
+        # and the browser must be allowed to follow it where it actually points.
+        # Rewriting that Location back to our own origin would send every range
+        # request for a 4K master through the API again.
+        proxy_redirect off;
+    }
+
+    location = /health {
+        proxy_pass $api_upstream$request_uri;
+        proxy_http_version 1.1;
+    }
+
+    # The public player. Its own page, not the app's, so a viewer loads a small
+    # bundle and none of the editor. Revalidated like the app's index for the
+    # same reason: a deploy must not leave people on the old player.
+    location ^~ /v/ {
+        add_header Cache-Control "no-cache" always;
+        add_header Content-Security-Policy "frame-ancestors 'self'" always;
+        try_files /player.html =404;
+    }
+
+    # The embed: the one page any page may put in an iframe. No
+    # frame-ancestors at all, rather than "frame-ancestors *": a star matches
+    # only http(s) pages, so it refused an embed in a page opened from disk, a
+    # sandboxed preview or anything else without a network scheme.
+    location ^~ /e/ {
+        add_header Cache-Control "no-cache" always;
+        try_files /player.html =404;
+    }
+
+    # The portal is a single-page app: unknown paths are routes, not 404s.
+    #
+    # `no-cache` is not "do not store" — it is "store it, but ask me before
+    # using it". That is exactly right for this file and load-bearing, because
+    # index.html is the only thing that names the hashed bundle. Without a
+    # Cache-Control header at all, which is what this block used to send, a
+    # browser falls back to heuristic caching (RFC 9111 4.2.2) and keeps the
+    # document for a fraction of its age with no revalidation. It then goes on
+    # loading the *previous* bundle after a deploy — twice observed as a fix
+    # that was live on the server and invisible in the browser, once within an
+    # hour and once overnight.
+    #
+    # The ETag is already there, so revalidation costs a 304 and no body.
+    #
+    # Until now nothing stopped another site framing the logged-in app.
+    location / {
+        add_header Cache-Control "no-cache" always;
+        add_header Content-Security-Policy "frame-ancestors 'self'" always;
+        try_files $uri $uri/ /index.html;
+    }
+
+    # Bundle filenames carry a content hash, so they can be cached hard. This
+    # lives under /static/ precisely so it does not collide with the API's
+    # /assets/ media namespace.
+    #
+    # One header rather than two: `expires 1y` emits its own Cache-Control, so
+    # having an `add_header` beside it sent the directive twice. Legal, and
+    # still not something to hand to every proxy between here and a customer.
+    location /static/ {
+        add_header Cache-Control "public, max-age=31536000, immutable" always;
+        try_files $uri =404;
+    }
+}

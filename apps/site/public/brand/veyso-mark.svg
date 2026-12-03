@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000" role="img" aria-label="Veyso">
+  <!-- Traced from Veyso.png. Geometry measured, not eyeballed: the white circle
+       sits at (499,499) with r=263 on a #FF6900 ground, and the drop shadow was
+       solved numerically against the source (98.5% of pixels within 8/255).
+       The source's stepped banding is an export artefact and is deliberately
+       not reproduced — it would be baked in at every size. -->
+  <defs>
+    <filter id="veyso-mark-shadow" x="-25%" y="-25%" width="150%" height="150%"
+            color-interpolation-filters="sRGB">
+      <feDropShadow dx="-14" dy="13" stdDeviation="4"
+                    flood-color="#4C1F00" flood-opacity="1"/>
+    </filter>
+  </defs>
+  <rect width="1000" height="1000" fill="#FF6900"/>
+  <circle cx="499" cy="499" r="263" fill="#FFFFFF" filter="url(#veyso-mark-shadow)"/>
+</svg>

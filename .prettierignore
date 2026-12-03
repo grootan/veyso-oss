@@ -1,0 +1,10 @@
+dist
+node_modules
+pnpm-lock.yaml
+storage
+work
+outputs
+coverage
+prisma/migrations
+*.mp4
+

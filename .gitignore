@@ -1,0 +1,38 @@
+node_modules
+dist
+.env
+# Every variant, not just the canonical name. A `.env.backup` or `.env.local`
+# holds the same secrets and is the file people forget about.
+.env.*
+!.env.example
+.pnpm-store
+storage
+coverage
+*.log
+apps/*/.vite
+
+# Playwright MCP scratch output
+.playwright-mcp
+
+# Generated example media and CLI state
+examples/*.mp4
+examples/*.project.json
+outputs
+work
+
+# Packaged extension builds
+dist
+
+# Subagent-driven development scratch
+.superpowers
+
+# Private keys, of any kind. The CRX signing key in particular: committed once,
+# it is in every clone and every fork for good, and rotating it means a Chrome
+# Web Store support ticket rather than a new file.
+# The registered *public* key is the exception — it is meant to be here, so the
+# packaging script can prove it is signing with the key the store expects.
+*.pem
+!apps/extension/store/verified-upload-key.pub.pem
+
+# scripts/try-decisions-cuts.sh writes these where it is run from.
+cut-report-*/

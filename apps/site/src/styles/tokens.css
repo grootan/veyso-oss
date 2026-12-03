@@ -1,0 +1,112 @@
+/* Hallmark · genre: modern-minimal · macrostructure: Narrative Workflow
+ * theme: custom (vibe: "sharp, energetic, respects your time")
+ *   paper  oklch(21.6% 0.010 265)  #1A1D24   · dark band
+ *   accent oklch(70.5% 0.198 45.5) #FF6900   · warm
+ *   display Space Grotesk 700 (geometric-sans) · body Space Grotesk 400
+ *   axes: dark / geometric-sans / warm  — differs from Bloom on display + accent
+ * enrichment: Tier-A CSS art (before/after timeline) · nav: N5 · footer: Ft5
+ * pre-emit critique: P5 H5 E4 S5 R4 V5
+ */
+
+/* ============================================================
+   1 · TOKENS
+   Neutrals carry a trace of the accent's warmth so the page reads
+   as one temperature. The page surface itself stays the specified
+   #1A1D24; only the ladder above it warms.
+   ============================================================ */
+:root {
+  /* — surfaces. Taken from the product app (apps/web/src/styles.css) so the
+       site and the app are one system: the page is white, and a recessed grey
+       is the step *in* from it. A white block on grey reads as raised; a white
+       block on white reads as nothing. — */
+  --color-paper: #ffffff;
+  --color-paper-2: #f6f7f9;
+  --color-paper-3: #eef0f4;
+  --color-rule: #d9dee6;
+  --color-rule-soft: #e5e8ee;
+  --color-scrim: rgba(16, 21, 28, 0.45);
+
+  /* — ink: four tiers, not two —
+       The first three are the app's ink-100/200/300 unchanged. The fourth is
+       deepened from the app's #838d9c, which measures 3.36:1 on white: fine for
+       a faint hint in a dense UI, not enough for the small copy this page sets
+       in it (the risk line, stat labels, quote roles). #646d7a is 5.24:1 on
+       white and 4.89:1 on the grey, so it clears AA on both surfaces. */
+  --color-ink: #10151c;
+  --color-ink-2: #2e3743;
+  --color-ink-3: #56616f;
+  --color-ink-4: #646d7a;
+
+  /* — the accent. A colour that sang on charcoal is 2.89:1 on white, so the
+       brand orange is a FILL ONLY and never carries a word. Anything orange
+       that has to be read uses --color-accent-text (4.53:1).
+       --color-on-accent is white by request. Measured on the #ff6900 fill it is
+       2.89:1, which does not meet WCAG AA for text at these sizes; dark ink
+       (#10151c) on the same fill measures 6.35:1. To keep white AND pass, the
+       fill has to deepen to about #c75200, where white reaches 4.53:1. — */
+  --color-accent: #ff6900;
+  --color-accent-text: #b84b00; /* the app's ember-600 (#c75200) clears 4.5:1 on
+                                    white but only 4.23 on the grey cards and 3.97 on
+                                    the deepest surface; this clears all three. */
+  --color-accent-h: #e35c00;
+  --color-on-accent: #ffffff;
+  --color-focus: #0284c7;
+  --color-danger: #b91c1c;
+
+  /* — placeholder chrome: everything you must replace reads grey — */
+  --color-ph-ink: #646d7a; /* 4.89:1 on the grey cards; #6b7482 measured 4.41 */
+
+  /* — type — */
+  /* The variable cut FIRST, because that is the family name
+     @fontsource-variable registers — asking for "Space Grotesk" alone
+     matches nothing, the bundled faces are never fetched, and the page
+     falls through to the platform's own sans on any machine that does
+     not happen to have it installed. The static name stays behind it as
+     a real fallback for anyone who does. */
+  --font-display:
+    "Space Grotesk Variable", "Space Grotesk", ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui,
+    sans-serif;
+  --font-mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, monospace;
+
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-md: 1.125rem;
+  --text-lg: 1.375rem;
+  --text-xl: 1.75rem;
+  --text-2xl: 2.25rem;
+  --text-3xl: 2.875rem;
+  --text-display: clamp(2.5rem, 4.6vw + 1rem, 4.5rem);
+
+  /* — 4pt spacing scale, named by role — */
+  --space-3xs: 0.125rem;
+  --space-2xs: 0.25rem;
+  --space-xs: 0.5rem;
+  --space-sm: 0.75rem;
+  --space-md: 1rem;
+  --space-lg: 1.5rem;
+  --space-xl: 2.5rem;
+  --space-2xl: 4rem;
+  --space-3xl: 6rem;
+  --space-4xl: 9rem;
+
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-pill: 999px;
+
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in: cubic-bezier(0.7, 0, 0.84, 0);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-micro: 120ms;
+  --dur-short: 220ms;
+  --dur-long: 420ms;
+
+  --z-base: 1;
+  --z-raised: 10;
+  --z-sticky: 200;
+  --z-modal: 400;
+
+  --measure: 62ch;
+  --gutter: clamp(1.15rem, 4vw, 3rem);
+  --maxw: 78rem;
+}

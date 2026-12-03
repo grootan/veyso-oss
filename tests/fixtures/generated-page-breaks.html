@@ -1,0 +1,42 @@
+<body>
+  <div id="stage"><div id="label">—</div></div>
+  <style>
+    #stage {
+      position: absolute;
+      inset: 0;
+      background: #101014;
+      color: #f2f4f7;
+      font-family: ui-monospace, monospace;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    #label {
+      font-size: 120px;
+    }
+  </style>
+  <script>
+    /*
+      A page that draws perfectly for twenty seconds and then does not.
+
+      The fault is the exact one a real generation made: `render` is called at
+      the boundary of a span, not only inside it, so progress reaches exactly
+      1.0 and Math.floor(1.0 * STEPS.length) is one past the end. Reading a
+      property of the resulting undefined is how these pages die partway
+      through — after the early frames a sampled still would have checked.
+    */
+    var STEPS = [{ name: "one" }, { name: "two" }, { name: "three" }];
+    var label = document.getElementById("label");
+
+    window.render = function (t) {
+      if (t < 20) {
+        label.textContent = t.toFixed(1);
+        return;
+      }
+      var progress = (t - 20) / 30;
+      // Deliberately unclamped.
+      var step = STEPS[Math.floor(progress * STEPS.length)];
+      label.textContent = step.name;
+    };
+  </script>
+</body>

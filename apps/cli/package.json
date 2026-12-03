@@ -1,0 +1,22 @@
+{
+  "name": "@veyso/cli",
+  "version": "0.1.0",
+  "type": "module",
+  "bin": {
+    "video-tool": "src/index.ts"
+  },
+  "scripts": {
+    "start": "tsx src/index.ts",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint src"
+  },
+  "dependencies": {
+    "@veyso/core": "workspace:*",
+    "@veyso/media": "workspace:*",
+    "@veyso/providers": "workspace:*",
+    "@veyso/renderer": "workspace:*",
+    "@veyso/timeline": "workspace:*",
+    "tsx": "^4.19.2",
+    "zod": "^3.24.1"
+  }
+}

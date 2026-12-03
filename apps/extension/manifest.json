@@ -1,0 +1,35 @@
+{
+  "manifest_version": 3,
+  "name": "Veyso Recorder",
+  "description": "Record a tab and capture what you clicked, so Veyso can focus the video on it automatically.",
+  "version": "0.3.0",
+  "minimum_chrome_version": "127",
+  "icons": {
+    "16": "icon/16.png",
+    "48": "icon/48.png",
+    "128": "icon/128.png"
+  },
+  "action": {
+    "default_title": "Record for Veyso"
+  },
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "permissions": ["tabCapture", "audioCapture", "offscreen", "storage", "scripting", "activeTab"],
+  "optional_host_permissions": ["http://*/*", "https://*/*"],
+  "content_scripts": [
+    {
+      "matches": ["http://*/*", "https://*/*"],
+      "js": ["content.js"],
+      "run_at": "document_idle",
+      "all_frames": false
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": ["popup.html"],
+      "matches": ["http://*/*", "https://*/*"]
+    }
+  ]
+}

@@ -1,0 +1,140 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # CI never uses a real provider. Mocks keep the pipeline deterministic and
+  # mean a fork's pull request runs the full suite with no secrets.
+  PROVIDERS: mock
+  NODE_ENV: test
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: video
+          POSTGRES_PASSWORD: video
+          POSTGRES_DB: veyso
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U video -d veyso"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 20
+
+    env:
+      DATABASE_URL: postgresql://video:video@localhost:5432/veyso
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install FFmpeg
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ffmpeg
+
+      - run: pnpm install --frozen-lockfile
+
+      - run: pnpm db:generate
+
+      - name: Apply migrations
+        run: pnpm db:deploy
+
+      - run: pnpm typecheck
+
+      - run: pnpm lint
+
+      - run: pnpm format:check
+
+      - name: No hosted-service leftovers
+        run: bash scripts/check-self-host.sh
+
+      - run: pnpm test
+
+      - run: pnpm build
+
+  # The pipeline is the product; a green unit suite does not prove it still
+  # produces a video. This renders one and checks the file.
+  end-to-end:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install FFmpeg and Chromium
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ffmpeg chromium-browser
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Render the example end to end
+        env:
+          LOCAL_STORAGE_PATH: ./storage
+          REMOTION_GL: swangle
+        run: |
+          ./scripts/make-example.sh
+          pnpm video-tool run examples/input.mp4 \
+            --head examples/head.json \
+            --end examples/end.json \
+            --output ./outputs/example.mp4
+
+      - name: Check the output is a real video of the expected length
+        run: |
+          test -s ./outputs/example.mp4
+          duration=$(ffprobe -v error -show_entries format=duration -of csv=p=0 ./outputs/example.mp4)
+          echo "rendered ${duration}s"
+          # HEAD 4 + BODY 20 + END 5, less 0.6 and 0.8 of transition overlap.
+          awk -v d="$duration" 'BEGIN { exit !(d > 27.0 && d < 28.5) }'
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: example-render
+          path: outputs/example.mp4
+          if-no-files-found: warn
+          retention-days: 7
+
+  docker:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+
+      - name: Build every image
+        uses: docker/bake-action@v5
+        with:
+          files: docker-bake.hcl
+          push: false
+          set: |
+            *.cache-from=type=gha
+            *.cache-to=type=gha,mode=max

@@ -1,0 +1,22 @@
+{
+  "name": "@veyso/worker",
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch --env-file-if-exists=../../.env src/index.ts",
+    "start": "tsx --env-file-if-exists=../../.env src/index.ts",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint src"
+  },
+  "dependencies": {
+    "@veyso/core": "workspace:*",
+    "@veyso/database": "workspace:*",
+    "@veyso/media": "workspace:*",
+    "@veyso/providers": "workspace:*",
+    "@veyso/remotion": "workspace:*",
+    "@veyso/timeline": "workspace:*",
+    "@remotion/bundler": "4.0.513",
+    "@remotion/renderer": "4.0.513",
+    "@veyso/renderer": "workspace:*"
+  }
+}

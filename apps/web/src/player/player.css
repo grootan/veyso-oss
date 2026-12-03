@@ -1,0 +1,218 @@
+html,
+body,
+#player {
+  margin: 0;
+  height: 100%;
+}
+body {
+  font-family:
+    system-ui,
+    -apple-system,
+    "Segoe UI",
+    sans-serif;
+  background: #0b0b0d;
+  color: #fff;
+}
+.pl-page {
+  min-height: 100%;
+  box-sizing: border-box;
+  padding: 24px 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.pl-page h1 {
+  font-size: 1.25rem;
+  font-weight: 600;
+  margin: 0 0 16px;
+  width: 100%;
+  max-width: 1100px;
+}
+.pl-page .pl-box {
+  width: 100%;
+  max-width: 1100px;
+}
+.pl-embed {
+  padding: 0;
+  height: 100%;
+  overflow: hidden;
+}
+.pl-embed .pl-box {
+  flex: 1;
+  min-height: 0;
+  max-width: none;
+}
+.pl-made {
+  margin-top: 12px;
+  font-size: 0.8125rem;
+  color: #9a9aa3;
+}
+.pl-made a,
+.pl-corner {
+  color: inherit;
+}
+.pl-box {
+  position: relative;
+  background: #000;
+  outline-offset: 2px;
+  display: flex;
+  flex-direction: column;
+}
+.pl-stage {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  background: #000 center / cover no-repeat;
+}
+.pl-embed .pl-stage {
+  flex: 1;
+  min-height: 0;
+  aspect-ratio: auto;
+}
+.pl-stage video {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: #000;
+  object-fit: contain;
+}
+.pl-corner {
+  position: absolute;
+  top: 8px;
+  right: 10px;
+  font-size: 0.75rem;
+  text-decoration: none;
+  background: rgba(0, 0, 0, 0.55);
+  padding: 2px 8px;
+  border-radius: 4px;
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+.pl-box:hover .pl-corner,
+.pl-corner.pl-show,
+.pl-corner:focus-visible {
+  opacity: 1;
+}
+.pl-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  background: #17171b;
+  font-size: 0.8125rem;
+}
+.pl-bar button {
+  background: transparent;
+  color: inherit;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  padding: 4px 8px;
+  font: inherit;
+  cursor: pointer;
+}
+.pl-bar button:hover {
+  background: #2a2a31;
+}
+.pl-bar button:focus-visible,
+.pl-bar input:focus-visible {
+  outline: 2px solid #ff6900;
+}
+.pl-bar button[aria-pressed="true"] {
+  background: #ff6900;
+  color: #fff;
+}
+.pl-bar input[type="range"] {
+  flex: 1;
+  min-width: 0;
+  accent-color: #ff6900;
+}
+.pl-time {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.pl-switch {
+  display: flex;
+  gap: 2px;
+}
+.pl-center {
+  height: 100%;
+  min-height: 200px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #c9c9d1;
+}
+/* Scrolls rather than spills when the stage is shorter than the card; margin: auto centres it without cutting off the top. */
+.pl-gate {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  overflow: auto;
+  background: rgba(0, 0, 0, 0.6);
+  padding: 16px;
+}
+.pl-gate form {
+  margin: auto;
+  background: #fff;
+  color: #111;
+  border-radius: 12px;
+  padding: 20px;
+  width: 100%;
+  max-width: 340px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.pl-gate h2 {
+  margin: 0;
+  font-size: 1.0625rem;
+}
+.pl-gate input {
+  font: inherit;
+  padding: 8px 10px;
+  border: 1px solid #c4c4cc;
+  border-radius: 8px;
+}
+.pl-gate button {
+  font: inherit;
+  padding: 8px 12px;
+  background: #ff6900;
+  color: #fff;
+  border: 0;
+  border-radius: 8px;
+  cursor: pointer;
+}
+.pl-gate button:disabled {
+  opacity: 0.6;
+}
+.pl-gate small {
+  color: #555;
+}
+.pl-error {
+  color: #b00020;
+}
+/* A phone's 16:9 stage is shorter than the card: give the gated one room so it stays below the title. */
+@media (max-width: 600px) {
+  .pl-page:not(.pl-embed) .pl-locked {
+    min-height: 300px;
+  }
+}
+/* A short embed: a tighter card, without the title the page around it already shows. */
+@media (max-height: 240px) {
+  .pl-gate {
+    padding: 6px;
+  }
+  .pl-gate form {
+    padding: 10px 12px;
+    gap: 6px;
+    font-size: 0.8125rem;
+  }
+  .pl-gate h2 {
+    display: none;
+  }
+  .pl-gate input,
+  .pl-gate button {
+    padding: 5px 8px;
+  }
+}

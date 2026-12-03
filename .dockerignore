@@ -1,0 +1,16 @@
+**/node_modules
+**/dist
+**/.vite
+.git
+.github
+.env
+.env.*
+!.env.example
+storage
+work
+outputs
+coverage
+examples/*.mp4
+examples/*.project.json
+*.log
+.DS_Store

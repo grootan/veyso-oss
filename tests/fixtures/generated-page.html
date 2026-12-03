@@ -1,0 +1,115 @@
+<body>
+  <div id="stage">
+    <div id="clock">00:00.000</div>
+    <div id="words"></div>
+    <div id="track">
+      <div id="bar"></div>
+      <div id="dot"></div>
+    </div>
+    <div id="frame">frame —</div>
+  </div>
+  <style>
+    #stage {
+      position: absolute;
+      inset: 0;
+      background: #0b0d10;
+      color: #f2f4f7;
+      font-family: "JetBrains Mono", ui-monospace, monospace;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 56px;
+    }
+    #clock {
+      font-size: 190px;
+      font-weight: 700;
+      letter-spacing: -0.04em;
+      font-variant-numeric: tabular-nums;
+    }
+    #words {
+      font-size: 62px;
+      display: flex;
+      gap: 20px;
+    }
+    #words span {
+      display: inline-block;
+    }
+    #track {
+      position: relative;
+      width: 1300px;
+      height: 8px;
+      background: rgba(242, 244, 247, 0.14);
+      border-radius: 999px;
+    }
+    #bar {
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      background: #5b45ff;
+      border-radius: 999px;
+    }
+    #dot {
+      position: absolute;
+      width: 34px;
+      height: 34px;
+      margin: -13px 0 0 -17px;
+      border-radius: 999px;
+      background: #c8ff3d;
+    }
+    #frame {
+      font-size: 30px;
+      color: rgba(242, 244, 247, 0.45);
+    }
+  </style>
+  <script>
+    /*
+      A fixture, and a deliberately awkward one: it prints the time it was
+      asked to draw. A harness that drives frames wrongly produces a video
+      whose own timecode disagrees with the frame it sits on, which is far
+      easier to trust than comparing pixels.
+    */
+    var DURATION = 6;
+    var WORDS = ["Sampled,", "not", "played."];
+
+    var clock = document.getElementById("clock");
+    var words = document.getElementById("words");
+    var bar = document.getElementById("bar");
+    var dot = document.getElementById("dot");
+    var label = document.getElementById("frame");
+
+    for (var i = 0; i < WORDS.length; i += 1) {
+      var span = document.createElement("span");
+      span.textContent = WORDS[i];
+      words.appendChild(span);
+    }
+
+    function pad(value, size) {
+      var text = String(Math.floor(value));
+      while (text.length < size) text = "0" + text;
+      return text;
+    }
+
+    window.render = function (t) {
+      clock.textContent = pad(t / 60, 2) + ":" + pad(t % 60, 2) + "." + pad((t % 1) * 1000, 3);
+
+      // Each word rises and fades in over its own half second.
+      var children = words.children;
+      for (var i = 0; i < children.length; i += 1) {
+        var start = 0.5 + i * 0.4;
+        var p = Math.max(0, Math.min(1, (t - start) / 0.45));
+        var eased = 1 - Math.pow(1 - p, 3);
+        children[i].style.opacity = String(eased);
+        children[i].style.transform = "translateY(" + (1 - eased) * 40 + "px)";
+      }
+
+      var progress = Math.max(0, Math.min(1, t / DURATION));
+      bar.style.width = progress * 100 + "%";
+      dot.style.left = progress * 100 + "%";
+      dot.style.top = 4 + Math.sin(t * 2.4) * 26 + "px";
+
+      label.textContent = "frame " + Math.round(t * 30);
+    };
+  </script>
+</body>

@@ -1,0 +1,480 @@
+/**
+ * The portal's typeface, carried rather than fetched.
+ *
+ * An extension cannot pull a font from Google at runtime — the page has no
+ * network permission for it and would work offline anyway — so the file ships
+ * with the extension: the upstream variable font, converted to woff2.
+ *
+ * Variable rather than the five static weights, because the popup asks for 300,
+ * 600 and 650, and 650 is not a static weight — it would snap to 700 or be
+ * synthesised. One axis covers all three exactly.
+ *
+ * Not subsetted to latin. The popup shows tab titles and project names, which
+ * are whatever language the person works in, and a latin-only face renders the
+ * rest as empty boxes. 48KB, once, from a request that never leaves the
+ * browser.
+ *
+ * `OFL.txt` ships beside it because the licence requires it to: this
+ * redistributes the font, and the terms travel with the copy.
+ *
+ * Before this, the stack led with "Inter Tight", which nothing ever loaded:
+ * there was no @font-face and no such font on most machines, so the popup had
+ * been quietly rendering in the system sans while claiming otherwise. The same
+ * lie was in the portal's CSS until it was caught there too.
+ */
+@font-face {
+  font-family: "Space Grotesk Variable";
+  font-style: normal;
+  font-weight: 300 700;
+  font-display: swap;
+  src: url("font/space-grotesk.woff2") format("woff2-variations");
+}
+
+/* Mirrors the portal's palette so the two feel like one product. The names are
+   kept from when both were dark — 900 is still the page and 750 still the
+   raised surface — because they are read as depth, and depth did not change
+   direction when the ground did. */
+:root {
+  --bay-900: #ffffff;
+  --bay-850: #f6f7f9;
+  --bay-800: #eef0f4;
+  --bay-750: #e5e8ee;
+  --ink-100: #10151c;
+  --ink-300: #56616f;
+  --ink-400: #838d9c;
+  /* Three steps, because one orange cannot do three jobs: 400 is the smallest
+     that reads as a control mark on white (3:1), 600 the smallest that reads
+     as text (4.5:1), and the brand itself is neither — it is a fill. */
+  --ember: #ff6900;
+  --ember-mark: #f76600;
+  --ember-text: #c75200;
+  --scope: #0284c7;
+  /* A step deeper, for words on the scope-tinted notice. The 400 that reads at
+     4.5:1 on white only manages 3.7 once the ground is tinted with itself. */
+  --scope-text: #0369a1;
+  --bad: #dc2626;
+  /* Deeper again for words on a red-tinted ground, which the 500 misses at
+     4.28. An error message is the one line that must never be hard to read. */
+  --bad-text: #b91c1c;
+  --ok: #15803d;
+  --edge: rgba(16, 21, 28, 0.1);
+  --edge-strong: rgba(16, 21, 28, 0.17);
+  color-scheme: light;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+/* `hidden` is how every view here is switched, and it loses to any author rule
+   that sets `display` — the browser's own `[hidden] { display: none }` lives in
+   the UA stylesheet, which this file outranks by existing. So the footer went
+   on showing over the connect screens, and the microphone meter had been
+   visible from the moment the popup opened rather than once a device was
+   picked. One line, and both stay hidden when they say they are. */
+[hidden] {
+  display: none !important;
+}
+
+body {
+  width: 296px;
+  margin: 0;
+  background: var(--bay-900);
+  color: var(--ink-100);
+  font:
+    13px/1.4 "Space Grotesk Variable",
+    "Space Grotesk",
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    system-ui,
+    sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 11px 14px;
+  border-bottom: 1px solid var(--edge);
+}
+
+/* The brand fill here, not the mark step — the exception the rest of this file
+   earns. Everywhere else an orange shape is a control's mark and has to clear
+   3:1 on its own, which #ff6900 misses at 2.89; this one is the logo, where the
+   colour is the thing being identified and swapping it for a step that passes
+   would be identifying something else.
+
+   Fourteen rather than the eight it was: the mark is now a tile with a disc
+   inside it, and at eight the disc is four pixels of white and reads as a
+   printing error. */
+.mark {
+  width: 14px;
+  height: 14px;
+  border-radius: 3px;
+  background: var(--ember);
+  position: relative;
+}
+/* The disc, in the icon's proportions (53% of the tile). A pseudo-element
+   rather than a gradient: a hard-stopped radial gradient has no antialiasing
+   and the circle comes out with stepped edges at this size, and a soft-stopped
+   one needs a fade to the ground's own zero-alpha to avoid a grey rim. A real
+   round element is what the renderer is already good at. */
+.mark::after {
+  content: "";
+  position: absolute;
+  inset: 3.3px;
+  border-radius: 50%;
+  background: #ffffff;
+}
+.mark[data-live="true"] {
+  animation: pulse 1.4s ease-in-out infinite;
+}
+@keyframes pulse {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+.title {
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.elapsed {
+  margin-left: auto;
+  color: var(--ember-text);
+  font-size: 12px;
+}
+.tnum {
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+main {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  /* Even on all four sides. On the views with no footer this padding *is* the
+     panel's bottom edge, so anything tighter here reads as the content having
+     been cut rather than placed. */
+  padding: 14px;
+}
+
+/* Each view lays its own children out on one gap.
+   `main` spaced the sections from each other and nothing inside them, so a
+   section's parts sat flush unless a rule happened to give one a margin — the
+   choices touched the caption, and the caption touched the button that commits
+   the choice. One gap here, and every view is spaced by the same rule. */
+main > section {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.field > span {
+  font-size: 11px;
+  color: var(--ink-300);
+}
+.field.compact {
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+}
+.field.compact > span {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--ink-400);
+}
+
+select,
+input[type="text"] {
+  width: 100%;
+  padding: 7px 9px;
+  border-radius: 6px;
+  border: 1px solid var(--edge);
+  background: var(--bay-900);
+  color: var(--ink-100);
+  font: inherit;
+  font-size: 12.5px;
+}
+select:focus,
+input:focus {
+  outline: none;
+  border-color: rgba(2, 132, 199, 0.55);
+}
+
+.btn {
+  /* Buttons default to inline-block, which silently ignores `gap` and leaves an
+     empty span child at zero width. */
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  height: 34px;
+  border: 0;
+  border-radius: 6px;
+  font: inherit;
+  font-weight: 650;
+  font-size: 13px;
+  cursor: pointer;
+  transition:
+    background-color 140ms cubic-bezier(0.23, 1, 0.32, 1),
+    transform 100ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+.btn:active:not(:disabled) {
+  transform: scale(0.97);
+}
+.btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+/* White, as asked. Worth recording what it costs: white on the brand orange
+   is 2.89:1, which is under even the 3:1 bar for large text, where the near
+   black it replaces was 6.42:1. The label is legible at a glance because it
+   is short, bold and the only thing on the button — it is not legible the way
+   a contrast standard means it. Darkening the fill to #c85200 would buy white
+   4.5:1, at the cost of no longer being the brand orange. */
+.btn.primary {
+  background: var(--ember);
+  color: #ffffff;
+}
+/* Darker on hover, not lighter. On a dark ground a button brightens to come
+   forward; on a light one the same move makes it recede. */
+.btn.primary:hover:not(:disabled) {
+  background: #e65f00;
+}
+.btn.stop {
+  background: var(--bay-750);
+  color: var(--ink-100);
+  border: 1px solid rgba(220, 38, 38, 0.4);
+}
+.btn.stop:hover:not(:disabled) {
+  background: #221a1c;
+}
+
+.hint {
+  margin: 0;
+  font-size: 11px;
+  line-height: 1.45;
+  color: var(--ink-400);
+}
+.live-note {
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--ink-300);
+}
+.live-note strong {
+  color: var(--ink-100);
+}
+.error {
+  margin: 0;
+  padding: 7px 9px;
+  border-radius: 6px;
+  border: 1px solid rgba(220, 38, 38, 0.3);
+  background: rgba(220, 38, 38, 0.08);
+  color: var(--bad-text);
+  font-size: 11.5px;
+}
+.done {
+  margin: 0;
+  font-size: 12px;
+  color: var(--ok);
+}
+.done a {
+  color: var(--scope-text);
+}
+
+/* The same 11/14 as the header, so the panel is bounded by two matching bars
+   rather than a generous one at the top and a pinched one at the bottom. */
+footer {
+  padding: 11px 14px;
+  border-top: 1px solid var(--edge);
+}
+
+/* Shown when Veyso has nominated a project for the next recording. */
+.armed {
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: 6px;
+  border: 1px solid rgba(2, 132, 199, 0.35);
+  background: rgba(2, 132, 199, 0.08);
+  color: var(--scope-text);
+  font-size: 11.5px;
+  line-height: 1.4;
+}
+
+/* Record button: the one thing in the popup that should be unmissable. */
+.btn.record {
+  height: 42px;
+  gap: 10px;
+  font-size: 14px;
+}
+/* Reads as a record button rather than a bullet: a filled disc ringed against
+   the amber fill, which is what the icon in the toolbar shows too. White, to
+   follow the label beside it — left dark it would be the one dark thing on the
+   button and read as a hole rather than a light. */
+.rec-dot {
+  flex: 0 0 auto;
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.3);
+}
+
+.meter {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+#wave {
+  width: 100%;
+  height: 34px;
+  display: block;
+  border-radius: 5px;
+  /* One step up from the page, not the same colour, or the meter is invisible
+     until it happens to be drawing a loud waveform. */
+  background: var(--bay-800);
+  border: 1px solid var(--edge);
+}
+.meter-note {
+  font-size: 10px;
+  color: var(--ink-400);
+}
+.meter-note[data-silent="true"] {
+  color: var(--ember-text);
+}
+
+/* -- Connecting ------------------------------------------------------------ */
+
+.field-label {
+  display: block;
+  font-size: 11px;
+  color: var(--ink-300);
+  margin-bottom: 2px;
+}
+
+/* A choice is a whole row, not a dot with a caption beside it: the row is the
+   hit area, and at 296px a dot is a target you can miss. */
+.choice {
+  display: flex;
+  gap: 9px;
+  align-items: flex-start;
+  border: 1px solid var(--edge);
+  border-radius: 8px;
+  padding: 10px;
+  background: var(--bay-850);
+  cursor: pointer;
+  transition:
+    border-color 140ms ease,
+    background-color 140ms ease;
+}
+.choice:hover {
+  background: var(--bay-800);
+}
+.choice:has(input:checked) {
+  border-color: var(--ember);
+  background: rgba(255, 105, 0, 0.09);
+}
+.choice input {
+  margin: 2px 0 0;
+  accent-color: var(--ember-mark);
+}
+.choice strong {
+  display: block;
+  font-size: 12.5px;
+  font-weight: 600;
+}
+/* A badge, not a sentence: it has to be readable as a state at a glance and
+   it sits inside the name it qualifies. */
+.soon {
+  margin-left: 6px;
+  padding: 1px 5px;
+  border-radius: 999px;
+  border: 1px solid var(--edge-strong);
+  background: var(--bay-800);
+  color: var(--ink-400);
+  font-size: 9px;
+  font-style: normal;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  vertical-align: 1px;
+}
+
+/* Dimmed as a whole rather than by part, so it reads as one thing that is not
+   available yet instead of a row with a broken control in it. */
+.choice:has(input:disabled) {
+  opacity: 0.55;
+  cursor: default;
+}
+.choice:has(input:disabled):hover {
+  background: var(--bay-850);
+}
+
+.choice-note {
+  display: block;
+  font-size: 10.5px;
+  line-height: 1.45;
+  color: var(--ink-400);
+  margin-top: 2px;
+}
+
+.notice {
+  font-size: 11px;
+  line-height: 1.5;
+  border-radius: 6px;
+  padding: 8px 9px;
+  margin: 0;
+  background: rgba(2, 132, 199, 0.07);
+  border: 1px solid rgba(2, 132, 199, 0.3);
+  color: var(--scope-text);
+}
+
+.btn.quiet {
+  background: var(--bay-750);
+  color: var(--ink-100);
+  border: 1px solid var(--edge-strong);
+}
+.btn.quiet:hover {
+  background: var(--bay-800);
+}
+
+/* The footer names where a take is about to go, which is the one fact worth
+   never guessing at. */
+footer .host {
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-size: 10px;
+  color: var(--ink-300);
+  /* An address can be longer than the panel is wide, and is shown whole. */
+  overflow-wrap: anywhere;
+}
+footer .host[data-reachable="false"] {
+  color: var(--bad-text);
+}
+footer .server {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+footer .server-row {
+  display: flex;
+  gap: 6px;
+}
+footer .server-row input {
+  flex: 1;
+  min-width: 0;
+}
+footer .server-label {
+  font-size: 10px;
+  color: var(--ink-400);
+}
