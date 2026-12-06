@@ -3,20 +3,6 @@ import { consent, setConsent } from "@veyso/core";
 import { analyticsConfig } from "../siteConfig";
 
 /**
- * The cookie prompt.
- *
- * Two buttons of equal weight. A prompt where "Accept" is a filled button and
- * "Decline" is grey six-point text is a prompt that has decided for you, and it
- * is the pattern regulators have been steadily ruling is not consent at all.
- *
- * It does not block the page. Nothing behind it is gated — analytics simply
- * does not load until the question is answered — so a modal over the content
- * would be demanding an answer to buy something we have not yet given.
- *
- * Rendered only when a key is configured and the question is unanswered. The choice is remembered in
- * this browser; clearing site data asks again.
- */
-/**
  * Whether there is anything to ask.
  *
  * With no analytics key configured nothing would ever load, so there is nothing
@@ -27,6 +13,20 @@ export function bannerWanted(): boolean {
   return analyticsConfig() !== null && consent() === null;
 }
 
+/**
+ * The cookie prompt.
+ *
+ * Two buttons of equal weight. A prompt where "Accept" is a filled button and
+ * "Decline" is grey six-point text is a prompt that has decided for you, and it
+ * is the pattern regulators have been steadily ruling is not consent at all.
+ *
+ * It does not block the page. Nothing behind it is gated — analytics simply
+ * does not load until the question is answered — so a modal over the content
+ * would be demanding an answer to buy something we have not yet given.
+ *
+ * Rendered only when a key is configured and the question is unanswered. The choice is remembered
+ * in this browser; clearing site data asks again.
+ */
 export function CookieBanner() {
   // Read after mount rather than during render: localStorage is per-browser
   // state, and touching it while rendering makes the first paint depend on

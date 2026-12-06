@@ -61,7 +61,7 @@ export const PRIVACY: Policy = {
     {
       heading: "The short version",
       body: [
-        "This policy covers the website at veyso.io and nothing else. The website collects nothing about you unless you say yes to analytics, and then only a count of how the site is used.",
+        "This policy covers the website at veyso.io and nothing else. The website collects nothing about you unless you say yes to analytics. If you do, we count page views, clicks and errors, with basic browser and device details and an approximate location.",
         "The software itself is open source and runs on your own machine. It sends nothing to the Veyso team.",
         "We do not sell anything to anybody, we do not run advertising, and we do not build profiles of visitors.",
       ],
@@ -76,8 +76,8 @@ export const PRIVACY: Policy = {
     {
       heading: "Analytics, and the one thing stored in your browser",
       body: [
-        "When the site is built with an analytics key, a banner asks whether we may count visits. If it is built without one, there is no banner, nothing to consent to, and nothing is loaded.",
-        "If you say yes, we use PostHog to count which pages are read and which buttons are pressed, so we can see which parts of the page help and which do not. Nothing from PostHog is loaded before you answer, and declining changes nothing about the page.",
+        "When the site has an analytics key configured, a banner asks whether we may count visits. Without one, there is no banner, nothing to consent to, and nothing is sent.",
+        "If you say yes, we use PostHog to record page views, clicks and errors, with basic browser and device details (browser, device type, referrer) and an approximate location worked out from your IP address, so we can see which parts of the page help and which do not. Nothing is sent to PostHog, and it is not started, before you accept. Declining changes nothing about the page.",
         "Your answer is the only thing this site stores itself, and it is kept in this browser's local storage. Clearing site data asks again. PostHog sets its own identifier in the browser once you accept.",
       ],
       table: {
@@ -88,8 +88,8 @@ export const PRIVACY: Policy = {
             "So the banner does not ask on every visit. Never sent anywhere.",
           ],
           [
-            "PostHog's identifier and page counts, only if you accept",
-            "To count visits and button presses. Off until you accept, and not loaded at all before then.",
+            "PostHog's identifier, and the page views, clicks, errors and browser details it records, only if you accept",
+            "To see how the site is used. Nothing is sent, and PostHog is not started, until you accept.",
           ],
         ],
       },

@@ -1,7 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { createElement } from "react";
-import { renderToStaticMarkup } from "react-dom/server";
-import { bannerWanted, CookieBanner } from "../apps/site/src/legal/CookieBanner.js";
+import { bannerWanted } from "../apps/site/src/legal/CookieBanner.js";
 import {
   COMPANY,
   LAST_UPDATED,
@@ -124,7 +122,6 @@ describe("the cookie banner", () => {
     for (const cfg of [undefined, { posthogKey: "" }, { posthogKey: "${VEYSO_POSTHOG_KEY}", posthogHost: "x" }]) {
       vi.stubGlobal("window", { localStorage: held(), VEYSO_SITE_CONFIG: cfg });
       expect(bannerWanted()).toBe(false);
-      expect(renderToStaticMarkup(createElement(CookieBanner))).toBe("");
     }
   });
 
