@@ -1678,6 +1678,10 @@ ol {
 .close h2 {
   max-width: 18ch;
 }
+.close .code {
+  width: 100%;
+  min-width: 0;
+}
 
 /* ============================================================
    18 · FOOTER  —  Ft5 statement + meta row

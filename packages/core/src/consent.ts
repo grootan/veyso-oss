@@ -11,12 +11,11 @@
  * the thing a cookie banner is supposed to prevent, and it is an easy mistake
  * to make because the page looks identical either way.
  *
- * In core rather than in one of the apps because both need it, and they need it
- * separately. The marketing site and the portal are different origins — for
- * example when they are served from two hostnames — and localStorage does not cross an origin, subdomains included. So each
- * app asks its own visitor and stores its own answer; what is shared is this
- * logic, not the answer. A banner on the site that silently granted consent
- * for the app would be claiming something the browser never told it.
+ * In core rather than in one of the apps because the project page and the portal
+ * both need it, and they need it separately. localStorage does not cross an
+ * origin, so each app asks its own visitor and stores its own answer; what is
+ * shared is this logic, not the answer. A banner on one that silently granted
+ * consent for the other would be claiming something the browser never told it.
  *
  * Nothing here runs on the server. It is in core because core is what both
  * browsers already import, and every access is guarded.

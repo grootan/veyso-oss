@@ -6,7 +6,7 @@ variable "IMAGE_PREFIX" { default = "veyso/veyso" }
 variable "TAGS" { default = "latest" }
 
 group "default" {
-  targets = ["api", "worker", "web", "site"]
+  targets = ["api", "worker", "web"]
 }
 
 target "_common" {
@@ -32,10 +32,3 @@ target "web" {
   target   = "web"
   tags     = [for tag in split(",", TAGS) : "${REGISTRY}/${IMAGE_PREFIX}/web:${tag}"]
 }
-
-target "site" {
-  inherits = ["_common"]
-  target   = "site"
-  tags     = [for tag in split(",", TAGS) : "${REGISTRY}/${IMAGE_PREFIX}/site:${tag}"]
-}
-

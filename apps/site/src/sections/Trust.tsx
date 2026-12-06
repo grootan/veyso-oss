@@ -21,7 +21,7 @@ const POINTS: Array<[string, string]> = [
   ],
   [
     "Only your providers, on your keys",
-    "Transcription, scripting and narration go to the providers you configure, under the agreements you already hold. Leave all the keys blank and it runs on mock providers, with nothing sent.",
+    "Transcription, scripting and narration go to the providers you configure, under the agreements you already hold. Set PROVIDERS=mock in .env and it runs on mock providers, with nothing sent.",
   ],
   [
     "Reachable from this machine only",

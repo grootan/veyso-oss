@@ -17,14 +17,13 @@ import { PostHog } from "posthog-node";
  * for this product the prompt *is* the customer's recording: their transcript,
  * the scene descriptions Gemini wrote from their screen, the script it produced.
  *
- * The Privacy Policy published at veyso.io/privacy names every provider that
- * receives recording content and what each one gets. PostHog is not among them;
- * it appears under Analytics, described as recording "product usage, not to
- * identify individuals to third parties". Sending prompts would make both of
- * those statements false, and they are statements customers were shown.
+ * A self-hoster's privacy notice should name every provider that receives
+ * recording content and what each one gets. PostHog is not among them; it
+ * records product usage only. Sending prompts would make that untrue for
+ * the people whose recordings these are.
  *
  * So content is off unless somebody turns it on deliberately, and turning it on
- * means updating that policy first. Everything else — which model, how many
+ * means updating that notice first. Everything else — which model, how many
  * tokens, how long, what failed — is what the observability is actually for and
  * carries none of the recording.
  */

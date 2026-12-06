@@ -2,7 +2,7 @@
  * Where the Chrome recorder is installed from.
  *
  * One constant, because the answer is needed in two bundles that share nothing
- * else: the marketing site offers it to somebody deciding, and the application
+ * else: the project page offers it to somebody deciding, and the application
  * offers it to somebody who has already decided and pressed record. Written in
  * one place so a listing that moves is one edit rather than a search.
  *

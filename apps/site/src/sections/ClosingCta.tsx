@@ -10,7 +10,7 @@ export function ClosingCta() {
             "Run Veyso, upload it and see what comes back. It takes less time than trimming the first thirty seconds by hand."
           }
         </p>
-        <pre className="code" aria-label="Quick start">
+        <pre className="code" tabIndex={0}>
           <code>{QUICK_START.join("\n")}</code>
         </pre>
         <a className="btn btn--primary btn--lg" href={REPO_URL} target="_blank" rel="noreferrer" data-cta="closing">

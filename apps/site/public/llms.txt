@@ -77,8 +77,8 @@ https://github.com/grootan/veyso-oss
 ## What it costs
 
 The software is free. You pay the AI providers directly, on your own keys, and
-each project shows an estimate of what it spent. With the keys left blank it
-runs on mock providers, which is enough to try the whole flow and costs nothing.
+each project shows an estimate of what it spent. To try the whole flow with
+no keys, set PROVIDERS=mock in .env: it runs on mock providers and costs nothing.
 
 ## Where recordings go
 
