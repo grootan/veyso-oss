@@ -143,22 +143,6 @@ services:
       - "127.0.0.1:${MINIO_PORT:-9000}:9000"
       - "127.0.0.1:${MINIO_CONSOLE_PORT:-9001}:9001"
 
-  # The marketing site. Nothing to depend on — it talks to no API and holds no
-  # state; `web` already has 8080, so this takes 8081.
-  site:
-    build:
-      context: .
-      target: site
-    restart: unless-stopped
-    environment:
-      # The marketing site's call to action points at the portal. Locally that
-      # is the web container; in production it is the deployed app.
-      VEYSO_APP_URL: ${VEYSO_APP_URL:-http://localhost:${WEB_PORT:-8080}}
-      VEYSO_POSTHOG_KEY: ${VEYSO_POSTHOG_KEY:-}
-      VEYSO_POSTHOG_HOST: ${VEYSO_POSTHOG_HOST:-}
-    ports:
-      - "127.0.0.1:${SITE_PORT:-8081}:8080"
-
 volumes:
   postgres-data:
   # Shared between the API (which writes uploads) and the worker (which reads
