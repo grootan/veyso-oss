@@ -68,11 +68,11 @@ export function Languages() {
         ],
         [
           "Read it before it is spoken",
-          "Each translated line sits under its English. Change any of them, then voice it. A line you fix later is revoiced for free.",
+          "Each translated line sits under its English. Change any of them, then voice it. Only a line you fix is revoiced.",
         ],
         [
-          "Priced per language",
-          "Each language shows its price before you confirm, and exports as its own MP4 — or all of them at once.",
+          "Added when you want it",
+          "A language is translated and spoken on your own keys when you ask for it, and exports as its own MP4 — or all of them at once.",
         ],
       ]}
       note={"Your product's own screens are footage, and stay as you recorded them."}

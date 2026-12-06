@@ -32,8 +32,8 @@ export function LaunchFilms() {
           "From a website it works from what the page says. From a description, only claims you made can end up in the film.",
         ],
         [
-          "Priced before it is made",
-          "The first film is one of your three free videos. Every new version shows its price first, and one that fails costs nothing.",
+          "Made when you ask",
+          "A new version is made when you ask for it, on your own keys. The last five stay side by side, so asking again never loses the one you had.",
         ],
       ]}
     />

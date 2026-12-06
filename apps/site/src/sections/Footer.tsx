@@ -1,11 +1,8 @@
 import { Mark } from "./Nav";
+import { REPO_URL } from "../links";
 import { COMPANY, SITE_VERSION, SUPPORT_EMAIL } from "../legal/content";
 
-const LEGAL: Array<[string, string]> = [
-  ["/privacy", "Privacy"],
-  ["/terms", "Terms"],
-  ["/cookies", "Cookies"],
-];
+const LEGAL: Array<[string, string]> = [["/privacy", "Privacy"]];
 
 export function Footer() {
   return (
@@ -24,6 +21,9 @@ export function Footer() {
               </a>
             ))}
           </nav>
+          <a className="foot__link" href={REPO_URL}>
+            {"GitHub"}
+          </a>
           <a className="foot__link" href={`mailto:${SUPPORT_EMAIL}`}>
             {SUPPORT_EMAIL}
           </a>

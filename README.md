@@ -218,6 +218,7 @@ works offline.
   single host with Compose
 - [`SECURITY.md`](SECURITY.md) — the threat model and how to report an issue
 - [`CONTRIBUTING.md`](CONTRIBUTING.md)
+- The website at veyso.io is `apps/site`; it publishes to GitHub Pages from `main`.
 
 ## Licence
 

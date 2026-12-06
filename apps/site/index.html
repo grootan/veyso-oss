@@ -8,7 +8,7 @@
     <title>Veyso — Product videos. Made in minutes.</title>
     <meta
       name="description"
-      content="Upload a rough screen recording. Veyso cuts it, writes the script and narrates it. No recording? Start from your website. For SaaS teams with no video person."
+      content="Open-source, self-hosted. Give it a rough screen recording and it cuts it, writes the script and narrates it. No recording? Start from your website. Runs on your machine, on your own keys."
     />
 
     <!-- Filled in per route by `siteOrigin.ts`. Present but empty rather than
@@ -36,7 +36,7 @@
     <meta property="og:title" content="Product videos. Made in minutes." />
     <meta
       property="og:description"
-      content="Upload a rough screen recording. Veyso cuts it, writes the script and narrates it. No recording? Start from your website. For SaaS teams with no video person."
+      content="Open-source, self-hosted. Give it a rough screen recording and it cuts it, writes the script and narrates it. No recording? Start from your website. Runs on your machine, on your own keys."
     />
     <meta property="og:image" content="https://veyso.io/brand/og-image.png" />
     <meta property="og:image:width" content="1200" />
@@ -47,18 +47,18 @@
     <meta name="twitter:title" content="Product videos. Made in minutes." />
     <meta
       name="twitter:description"
-      content="Upload a rough screen recording. Veyso cuts it, writes the script and narrates it. No recording? Start from your website. For SaaS teams with no video person."
+      content="Open-source, self-hosted. Give it a rough screen recording and it cuts it, writes the script and narrates it. No recording? Start from your website. Runs on your machine, on your own keys."
     />
     <meta name="twitter:image" content="https://veyso.io/brand/og-image.png" />
 
     <!-- No analytics. A tag with a placeholder id throws console errors and
          records nothing, so there is nothing here rather than something
-         pretending to work; add a real one when there is a real account. -->
+         pretending to work; add a real one when there is a real key. -->
   </head>
   <body>
     <div id="root"></div>
-    <!-- Written by nginx from its own environment, so one static image serves
-         every deployment. Before the bundle, because the bundle reads it. -->
+    <!-- Written at deploy time from the repository variables, so one build
+         serves every deployment. Before the bundle, because the bundle reads it. -->
     <script src="/config.js"></script>
     <script type="module" src="/src/main.tsx"></script>
   </body>

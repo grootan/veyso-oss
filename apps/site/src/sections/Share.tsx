@@ -14,7 +14,7 @@ export function Share() {
       id="share"
       heading={"Send a link. Or put it on your site."}
       lede={
-        "Publish a video and it gets a page of its own and an embed code to paste anywhere. Unpublish it and both stop playing."
+        "Publish a video and it gets a page of its own and an embed code to paste anywhere, for viewers who can reach your Veyso — put it behind your own authenticating proxy or VPN first. Unpublish it and both stop playing."
       }
       art={<ShareViz />}
       points={[

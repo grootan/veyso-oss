@@ -4,7 +4,7 @@
 
 **There is no login.** Anyone who can reach the API can read and modify every
 project, and can trigger provider calls that cost money. Compose binds the web
-app, API and site to `127.0.0.1`, so out of the box only this machine can reach
+app and API to `127.0.0.1`, so out of the box only this machine can reach
 them. To share it, put it behind your own authenticating reverse proxy (OIDC, basic
 auth) or a VPN, and keep the ports on `127.0.0.1`. See [SECURITY.md](../SECURITY.md).
 

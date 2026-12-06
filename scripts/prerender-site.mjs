@@ -103,11 +103,8 @@ const TYPES = {
  * the browser refuses to load one from a file URL — and because the SPA
  * fallback is part of what is being captured.
  *
- * `/config.js` is answered here, since in a container nginx writes it from its
- * own environment and it does not exist on disk. The app address is the one a
- * default install runs at (the same fallback as `apps/site/src/appUrl.ts`):
- * whatever is served here is baked into the markup, so a placeholder would
- * publish a page whose every button pointed at nothing until the bundle loaded.
+ * `/config.js` is answered here so the page renders with analytics off:
+ * whatever is served here is baked into the markup.
  */
 function serve(port) {
   return new Promise((resolve) => {
@@ -116,9 +113,7 @@ function serve(port) {
 
       if (path === "/config.js") {
         response.writeHead(200, { "content-type": "text/javascript" });
-        response.end(
-          `window.VEYSO_SITE_CONFIG={appUrl:"http://localhost:8080",interestEndpoint:"",posthogKey:"",posthogHost:""};`,
-        );
+        response.end(`window.VEYSO_SITE_CONFIG={posthogKey:"",posthogHost:""};`);
         return;
       }
 
@@ -136,9 +131,13 @@ const server = await serve(PORT);
 const browser = await chromium.launch({ executablePath: resolveChrome() });
 const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
 
+// `/404` is no page of the site, so the sitemap does not list it. GitHub Pages
+// serves `404.html` for every address it cannot find.
+const NOT_FOUND = "/404";
+
 let written = 0;
 try {
-  for (const route of routes()) {
+  for (const route of [...routes(), NOT_FOUND]) {
     await page.goto(`http://127.0.0.1:${PORT}${route}`, { waitUntil: "networkidle" });
 
     // Mounted, not merely loaded. `networkidle` says the requests finished; it

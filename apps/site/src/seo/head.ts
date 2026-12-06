@@ -4,11 +4,11 @@ import { canonicalFor } from "../siteOrigin";
 /**
  * The title, the description and the canonical, per page.
  *
- * All four addresses used to answer with one head: `/`, `/privacy`, `/terms`
- * and `/cookies` every one of them titled "Veyso — Product videos. Made in
+ * Both addresses used to answer with one head: `/` and `/privacy`
+ * both titled "Veyso — Product videos. Made in
  * minutes." with the same description. To a search engine that is one page
- * served four times, and the three it cannot tell apart are the three nothing
- * links to prominently.
+ * served twice, and the one it cannot tell apart is the one nothing links to
+ * prominently.
  *
  * Written into the DOM rather than held in state, because there is no state to
  * hold: these are real navigations, so the document is replaced whenever the
@@ -20,13 +20,15 @@ import { canonicalFor } from "../siteOrigin";
 /** The homepage's, which is also the fallback in `index.html`. */
 export const HOME_TITLE = "Veyso — Product videos. Made in minutes.";
 export const HOME_DESCRIPTION =
-  "Upload a rough screen recording. Veyso cuts it, writes the script and narrates it. " +
-  "No recording? Start from your website. For SaaS teams with no video person.";
+  "Open-source, self-hosted. Give it a rough screen recording and it cuts it, writes the script and narrates it. " +
+  "No recording? Start from your website. Runs on your machine, on your own keys.";
 
 export interface PageHead {
   title: string;
   description: string;
   canonical: string;
+  /** Keep this page out of search indexes. Set for the not-found page. */
+  noindex?: boolean;
 }
 
 /**
@@ -36,7 +38,16 @@ export interface PageHead {
  * they are already the heading and the standfirst on the page itself, so a
  * search result that quotes them is quoting what the visitor will read.
  */
-export function headFor(pathname: string, policy: Policy | null): PageHead {
+export function headFor(pathname: string, policy: Policy | null, notFound = false): PageHead {
+  if (notFound) {
+    return {
+      title: "Page not found — Veyso",
+      description:
+        "There is no page at this address. Veyso is open source; the home page and the repository are one click away.",
+      canonical: canonicalFor(pathname),
+      noindex: true,
+    };
+  }
   if (!policy) {
     return { title: HOME_TITLE, description: HOME_DESCRIPTION, canonical: canonicalFor(pathname) };
   }
@@ -99,6 +110,7 @@ export function applyHead(head: PageHead): void {
   );
 
   meta("name", "description", head.description);
+  if (head.noindex) meta("name", "robots", "noindex");
   meta("property", "og:url", head.canonical);
   meta("property", "og:title", head.title);
   meta("property", "og:description", head.description);

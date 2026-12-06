@@ -1,4 +1,5 @@
 import { COMPANY, SUPPORT_EMAIL } from "../legal/content";
+import { REPO_URL } from "../links";
 import { QUESTIONS } from "../sections/Faq";
 import { SITE_ORIGIN, canonicalFor } from "../siteOrigin";
 import { HOME_DESCRIPTION } from "./head";
@@ -9,14 +10,14 @@ import { HOME_DESCRIPTION } from "./head";
  * The cheapest thing on this list and the one that survives everything else
  * going wrong: JSON-LD is machine-readable by definition, so it does not depend
  * on a crawler rendering the page, parsing prose, or guessing which paragraph
- * is the pricing. An answer engine asked "what does Veyso cost" can be right
+ * is the licence. An answer engine asked "what does Veyso cost" can be right
  * from this alone.
  *
  * Every value is generated from what the page already says — `QUESTIONS` is the
  * FAQ component's own array, the company and support address come from the
  * policies. Nothing here is a second copy to keep in step, because the version
  * of this that gets written by hand is the version that still describes last
- * quarter's pricing two years later.
+ * quarter's claims two years later.
  *
  * Rendered as part of the tree rather than injected, so the prerenderer picks
  * it up with everything else and it arrives in the raw HTML.
@@ -40,11 +41,8 @@ const ORGANIZATION = {
 /**
  * The product.
  *
- * `offers` says the two things the pricing page says and nothing it does not: a
- * free tier exists, and credit starts at $5. Deliberately not a price *per
- * video* — the site is explicit that a two-minute recording and a ten-minute
- * one do not cost the same, so a single figure here would be a number we had
- * invented for the benefit of a schema.
+ * Free, open-source software: one `Offer` at price 0, the MIT licence, and the
+ * repository. There is no priced tier, so there is nothing else to state.
  */
 const APPLICATION = {
   "@type": "SoftwareApplication",
@@ -52,10 +50,14 @@ const APPLICATION = {
   name: "Veyso",
   applicationCategory: "MultimediaApplication",
   applicationSubCategory: "Video editing",
-  operatingSystem: "Web browser",
+  operatingSystem: "Linux, macOS, Windows (Docker)",
   url: `${SITE_ORIGIN}/`,
   description: HOME_DESCRIPTION,
   publisher: { "@id": `${SITE_ORIGIN}/#organization` },
+  license: "https://opensource.org/licenses/MIT",
+  codeRepository: REPO_URL,
+  sameAs: [REPO_URL],
+  isAccessibleForFree: true,
   /** The same list the page makes, in the order it makes it. */
   featureList: [
     "Automatic cuts, zoom to clicks, word-timed captions and AI narration for screen recordings",
@@ -63,28 +65,13 @@ const APPLICATION = {
     "Eleven languages besides English, with the product's name kept as written",
     "Published pages and iframe embeds with a language switch and view stats",
   ],
-  offers: [
-    {
-      "@type": "Offer",
-      name: "First three videos",
-      price: "0",
-      priceCurrency: "USD",
-      description: "The first three videos are free, up to five minutes of footage each.",
-    },
-    {
-      "@type": "Offer",
-      name: "Credit",
-      priceCurrency: "USD",
-      description:
-        "After the free three, top up credit from $5. Each export draws from the balance. " +
-        "Nothing renews and credit does not expire.",
-      priceSpecification: {
-        "@type": "PriceSpecification",
-        minPrice: "5",
-        priceCurrency: "USD",
-      },
-    },
-  ],
+  offers: {
+    "@type": "Offer",
+    name: "Open source, self-hosted",
+    price: "0",
+    priceCurrency: "USD",
+    description: "Free under the MIT licence. You pay the AI providers directly, on your own keys.",
+  },
 };
 
 const FAQ = {

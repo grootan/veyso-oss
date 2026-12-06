@@ -62,7 +62,7 @@ const AUDIENCES: Audience[] = [
   {
     id: "success",
     who: "Customer success",
-    what: "A walkthrough for the account, not for the market",
+    what: "A walkthrough for the customer, not for the market",
     why: "The answer to “how do we do this in our setup” is a two-minute recording. Typing it out instead is how the same question comes back next quarter.",
     video: null,
     poster: null,

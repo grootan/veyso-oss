@@ -1,6 +1,6 @@
 import posthog from "posthog-js";
 import { analyticsAllowed, onConsentChange } from "@veyso/core";
-import { analyticsConfig } from "../appUrl";
+import { analyticsConfig } from "../siteConfig";
 
 /**
  * Analytics for the marketing site.

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { startUrl } from "../appUrl";
+import { REPO_URL } from "../links";
 
 /** The mark, drawn rather than fetched so the nav never waits on an image. */
 export function Mark({ className }: { className?: string }) {
@@ -31,7 +31,7 @@ const LINKS: Array<[string, string, boolean?]> = [
   ["#features", "What it can do"],
   ["#example", "See how it is done"],
   ["#who", "Who it is for"],
-  ["#pricing", "Pricing"],
+  ["#run", "Run it yourself"],
   ["#faq", "FAQ"],
 ];
 
@@ -69,8 +69,8 @@ export function Nav() {
           </nav>
 
           <div className="nav__end">
-            <a className="btn btn--primary" href={startUrl()} data-cta="nav">
-              {"Make my demo"}
+            <a className="btn btn--primary" href={REPO_URL} target="_blank" rel="noreferrer" data-cta="nav">
+              {"GitHub"}
             </a>
           </div>
         </div>

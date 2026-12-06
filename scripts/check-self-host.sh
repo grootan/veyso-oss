@@ -26,13 +26,10 @@ fi
 #    sample third-party brand in fixtures.
 #  - brand-scrape.ts and brand.ts mention Stripe's homepage as a real-world
 #    example in comments about scraping.
-#  - apps/site/src/legal: the legal copy still describes the hosted service,
-#    and is rewritten with the site's redesign.
 filtered=$(printf '%s\n' "$hits" | grep -vE \
   -e '^(CHANGELOG\.md|scripts/check-self-host\.sh):' \
-  -e '^tests/(web-open\.test\.tsx|open-mode\.test\.ts|no-billing-routes\.test\.ts|player-bundle\.test\.ts|launch-template\.test\.ts|launch-screen\.test\.ts):' \
+  -e '^tests/(web-open\.test\.tsx|open-mode\.test\.ts|no-billing-routes\.test\.ts|player-bundle\.test\.ts|launch-template\.test\.ts|launch-screen\.test\.ts|site-banned\.ts|site-legal\.test\.ts):' \
   -e '^(packages/core/src/brand-scrape\.ts|apps/api/src/routes/brand\.ts):' \
-  -e '^apps/site/src/legal/' \
   || true)
 
 if [ -n "$filtered" ]; then

@@ -1,6 +1,7 @@
 import { CookieBanner } from "./legal/CookieBanner";
 import { LegalPage } from "./legal/LegalPage";
-import { policyForPath } from "./legal/content";
+import { NotFound } from "./legal/NotFound";
+import { isHomePath, normalizePath, policyForPath } from "./legal/content";
 import { StructuredData } from "./seo/StructuredData";
 import { applyHead, headFor } from "./seo/head";
 import { ClosingCta } from "./sections/ClosingCta";
@@ -12,7 +13,7 @@ import { Hero } from "./sections/Hero";
 import { Languages } from "./sections/Languages";
 import { LaunchFilms } from "./sections/LaunchFilms";
 import { Nav } from "./sections/Nav";
-import { Pricing } from "./sections/Pricing";
+import { RunItYourself } from "./sections/RunItYourself";
 import { Share } from "./sections/Share";
 import { Steps } from "./sections/Steps";
 import { Trust } from "./sections/Trust";
@@ -23,21 +24,22 @@ import { WorkedExample } from "./sections/WorkedExample";
  * The page, in the order a visitor meets it: the claim, the demo that proves
  * it, how it works, what else it does, the other things it makes — a launch
  * film, the same video in other languages, a link to send — one worked example, who it is for, where
- * the footage goes, the price, the objections, and the ask.
+ * the footage goes, how to run it yourself, the objections, and the ask.
  */
 export function App() {
   /**
-   * Three documents beside the page, without a router.
+   * One document beside the page, without a router.
    *
    * nginx already falls through to index.html for any path it cannot serve, so
    * a policy is a path this reads rather than a file to build. One comparison
    * is the whole of it; pulling in a routing library to answer a question with
-   * four possible answers would cost more than it decides.
+   * two possible answers would cost more than it decides.
    *
    * Read once at render: these are real navigations, not in-page links, so
    * there is no history to listen to.
    */
-  const policy = policyForPath(window.location.pathname);
+  const pathname = normalizePath(window.location.pathname);
+  const policy = policyForPath(pathname);
 
   /**
    * Title, description and canonical, for this page rather than for the site.
@@ -47,8 +49,12 @@ export function App() {
    * replaced. Not an effect — an effect fires after paint, and the prerenderer
    * takes its snapshot from the DOM.
    */
-  const pathname = window.location.pathname;
-  applyHead(headFor(pathname, policy));
+  // Anything that is neither the page nor a policy. GitHub Pages serves its
+  // 404.html for these, so the not-found page is a real response, not a guess.
+  const home = isHomePath(pathname);
+  const notFound = !policy && !home;
+  applyHead(headFor(pathname, policy, notFound));
+  if (notFound) return <NotFound />;
   if (policy) {
     return (
       <>
@@ -77,7 +83,7 @@ export function App() {
         <WorkedExample />
         <WhoFor />
         <Trust />
-        <Pricing />
+        <RunItYourself />
         <Faq />
         <ClosingCta />
       </main>

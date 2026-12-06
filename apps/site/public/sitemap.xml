@@ -2,9 +2,9 @@
 <!--
   Every address this site answers.
 
-  Four, and the three policies are the reason it is worth having a file at all:
-  they are real pages with real content that nothing links to prominently, so a
-  crawler is unlikely to find them by following links from the homepage.
+  Two: the homepage and the privacy policy. The policy is a real page that
+  nothing links to prominently, so a crawler is unlikely to find it by
+  following links from the homepage.
 
   No <lastmod>. The honest date for a policy is in `legal/content.ts`, the
   honest date for the homepage is whenever its copy last changed, and neither is
@@ -27,11 +27,5 @@
   </url>
   <url>
     <loc>https://veyso.io/privacy</loc>
-  </url>
-  <url>
-    <loc>https://veyso.io/terms</loc>
-  </url>
-  <url>
-    <loc>https://veyso.io/cookies</loc>
   </url>
 </urlset>

@@ -8,8 +8,7 @@
  * to prevent. nginx already redirects www to the apex — this covers the rest.
  *
  * It is a constant rather than a value from `config.js` because it is not a
- * deployment setting. `appUrl` genuinely varies: the site points at whichever
- * Veyso it belongs to. The canonical domain of the marketing site is the
+ * deployment setting. The canonical domain of the marketing site is the
  * marketing site's identity, and a staging copy that claimed a different one
  * would be claiming to be a different product.
  *

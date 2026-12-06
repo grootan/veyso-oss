@@ -133,7 +133,7 @@ describe("canonicalFor", () => {
     // page tells a search engine the policies are duplicates and should be
     // dropped. A wrong canonical is worse than none.
     expect(canonicalFor("/privacy")).toBe("https://veyso.io/privacy");
-    expect(canonicalFor("/terms")).toBe("https://veyso.io/terms");
+    expect(canonicalFor("/privacy/")).toBe("https://veyso.io/privacy");
   });
 
   it("gives one address to the slashed and unslashed forms", () => {
@@ -163,8 +163,8 @@ describe("llms.txt", () => {
 
 describe("per-page head", () => {
   it("gives each policy its own title and description", () => {
-    // All four addresses answered with one head until now: same title, same
-    // description, which to a search engine is one page served four times.
+    // Both addresses answered with one head until now: same title, same
+    // description, which to a search engine is one page served twice.
     const titles = new Set<string>();
     const descriptions = new Set<string>();
 
@@ -235,16 +235,11 @@ describe("structured data", () => {
     expect(faq.mainEntity.map((entry) => entry.name)).toEqual(QUESTIONS.map(([question]) => question));
   });
 
-  it("states the pricing the pricing section states, and no figure it does not", () => {
-    const app = graphFor("/").find((node) => node["@type"] === "SoftwareApplication") as {
-      offers: Array<Record<string, unknown>>;
-    };
-    expect(app.offers).toHaveLength(2);
-    expect(app.offers[0].price).toBe("0");
-    // Deliberately a minimum, not a price per video: the site is explicit that a
-    // two-minute recording and a ten-minute one do not cost the same, so a
-    // single figure here would be one we invented for a schema's benefit.
-    expect(app.offers[1]).not.toHaveProperty("price");
-    expect((app.offers[1].priceSpecification as { minPrice: string }).minPrice).toBe("5");
+  it("describes free, open-source software rather than a priced service", () => {
+    const app = graphFor("/").find((n) => n["@type"] === "SoftwareApplication") as Record<string, unknown>;
+    expect(JSON.stringify(app)).not.toMatch(/minPrice|Credit/);
+    expect(app.license).toBe("https://opensource.org/licenses/MIT");
+    expect(app.codeRepository ?? app.sameAs).toContain("https://github.com/grootan/veyso-oss");
+    expect((app.offers as { price: string }).price).toBe("0");
   });
 });
