@@ -1,7 +1,7 @@
 import { CookieBanner } from "./legal/CookieBanner";
 import { LegalPage } from "./legal/LegalPage";
 import { NotFound } from "./legal/NotFound";
-import { policyForPath } from "./legal/content";
+import { isHomePath, normalizePath, policyForPath } from "./legal/content";
 import { StructuredData } from "./seo/StructuredData";
 import { applyHead, headFor } from "./seo/head";
 import { ClosingCta } from "./sections/ClosingCta";
@@ -38,7 +38,8 @@ export function App() {
    * Read once at render: these are real navigations, not in-page links, so
    * there is no history to listen to.
    */
-  const policy = policyForPath(window.location.pathname);
+  const pathname = normalizePath(window.location.pathname);
+  const policy = policyForPath(pathname);
 
   /**
    * Title, description and canonical, for this page rather than for the site.
@@ -48,10 +49,9 @@ export function App() {
    * replaced. Not an effect — an effect fires after paint, and the prerenderer
    * takes its snapshot from the DOM.
    */
-  const pathname = window.location.pathname;
   // Anything that is neither the page nor a policy. GitHub Pages serves its
   // 404.html for these, so the not-found page is a real response, not a guess.
-  const home = pathname.replace(/\/+$/, "") === "" || pathname === "/index.html";
+  const home = isHomePath(pathname);
   const notFound = !policy && !home;
   applyHead(headFor(pathname, policy, notFound));
   if (notFound) return <NotFound />;

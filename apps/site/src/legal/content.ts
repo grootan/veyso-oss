@@ -131,7 +131,21 @@ export const POLICIES: Policy[] = [PRIVACY];
  * a trailing slash arriving from a link or a search result should not be the
  * difference between a document and the marketing page.
  */
+/**
+ * The address without the file Pages may serve it from: `/privacy.html` and
+ * `/index.html` are the same documents as `/privacy` and `/`.
+ */
+export function normalizePath(pathname: string): string {
+  const path = pathname.replace(/\/index\.html$/, "/").replace(/\.html$/, "");
+  return path === "" ? "/" : path;
+}
+
+/** Whether this path is the home page. */
+export function isHomePath(pathname: string): boolean {
+  return normalizePath(pathname).replace(/\/+$/, "") === "";
+}
+
 export function policyForPath(pathname: string): Policy | null {
-  const slug = pathname.replace(/^\/+|\/+$/g, "");
+  const slug = normalizePath(pathname).replace(/^\/+|\/+$/g, "");
   return POLICIES.find((policy) => policy.slug === slug) ?? null;
 }

@@ -27,7 +27,9 @@ describe("configJs", () => {
   });
 });
 
-describe.skipIf(!existsSync(join(dist, "index.html")))("the built site", () => {
+// Missing dist is a skip locally but a failure where SITE_DIST_REQUIRED is set
+// (the Pages workflow), so a build that wrote nothing cannot pass unnoticed.
+describe.skipIf(!existsSync(join(dist, "index.html")) && !process.env.SITE_DIST_REQUIRED)("the built site", () => {
   const text = (name: string) => readFileSync(join(dist, name), "utf8");
 
   it("has a 404 page with real text, a link home and a link to the repo", () => {

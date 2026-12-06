@@ -7,6 +7,8 @@ import {
   PRIVACY,
   SITE_VERSION,
   SUPPORT_EMAIL,
+  isHomePath,
+  normalizePath,
   policyForPath,
 } from "../apps/site/src/legal/content.js";
 import { analyticsAllowed, consent, onConsentChange, setConsent } from "@veyso/core";
@@ -25,6 +27,11 @@ describe("finding a policy from the path", () => {
   it("has one policy, privacy, for the website alone", () => {
     expect(POLICIES.map((p) => p.slug)).toEqual(["privacy"]);
     expect(policyForPath("/privacy")?.slug).toBe("privacy");
+    expect(policyForPath("/privacy.html")?.slug).toBe("privacy");
+    expect(normalizePath("/privacy.html")).toBe("/privacy");
+    expect(isHomePath("/index.html")).toBe(true);
+    expect(isHomePath("/")).toBe(true);
+    expect(isHomePath("/nope")).toBe(false);
     expect(policyForPath("/terms")).toBeNull();
     expect(policyForPath("/cookies")).toBeNull();
   });

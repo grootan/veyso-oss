@@ -6,6 +6,8 @@ on:
     branches: [main]
     paths:
       - apps/site/**
+      - package.json
+      - pnpm-lock.yaml
       - packages/core/**
       - scripts/prerender-site.mjs
       - scripts/site-config.mjs
@@ -45,6 +47,11 @@ jobs:
         env:
           VEYSO_POSTHOG_KEY: ${{ vars.VEYSO_POSTHOG_KEY }}
           VEYSO_POSTHOG_HOST: ${{ vars.VEYSO_POSTHOG_HOST }}
+
+      - name: Test the built site
+        run: pnpm vitest run tests/site-pages.test.ts
+        env:
+          SITE_DIST_REQUIRED: "1"
 
       - uses: actions/configure-pages@v5
 
