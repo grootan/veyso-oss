@@ -27,10 +27,8 @@ import { analyticsConfig } from "./config.js";
  * rather than aspirational. `init` is the call that sets the cookie and starts
  * sending, so it is what waits.
  *
- * Note that the portal is a different origin from the marketing site — when
- * served from two hostnames — and a consent answer does not
- * cross an origin. Accepting on the site does not accept here; this app asks
- * its own visitor. See `packages/core/src/consent.ts`.
+ * A consent answer does not cross an origin, so this app asks its own visitor.
+ * See `packages/core/src/consent.ts`.
  */
 let started = false;
 

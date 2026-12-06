@@ -64,8 +64,7 @@ export function Features() {
         </Feature>
 
         <Feature art={<ScriptViz />} heading={"The script is a document. Change it."}>
-          If a line is wrong, rewrite it and re-render. That does not re-run the expensive pass, so it does not cost
-          anything either.
+          If a line is wrong, rewrite it and re-render. Only the lines you changed are re-voiced.
         </Feature>
 
         {/* Wide, and last. The grid is two columns, so a sixth ordinary card

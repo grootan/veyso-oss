@@ -61,7 +61,7 @@ export const PRIVACY: Policy = {
     {
       heading: "The short version",
       body: [
-        "This policy covers the website at veyso.io and nothing else. The website collects nothing about you unless you say yes to analytics. If you do, we count page views, clicks and errors, with basic browser and device details and an approximate location.",
+        "This policy covers the website at veyso.io and the Veyso recorder for Chrome (both described below). It does not cover the software you run yourself. The website collects nothing about you unless you say yes to analytics. If you do, we count page views, clicks and errors, with basic browser and device details and an approximate location.",
         "The software itself is open source and runs on your own machine. It sends nothing to the Veyso team.",
         "We do not sell anything to anybody, we do not run advertising, and we do not build profiles of visitors.",
       ],
@@ -101,6 +101,13 @@ export const PRIVACY: Policy = {
       ],
     },
     {
+      heading: "The Veyso recorder for Chrome",
+      body: [
+        "The recorder sends a recording only to the Veyso server address you save in its popup, and only when you press Stop. It reads which element you clicked, typed into or scrolled and a short label for it, taken from visible captions and attributes, and never what you type into a field. It records only the tab you choose, and does nothing until you start.",
+        "It stores the server address and your microphone choice in your browser, plus the state of a recording in progress until the browser closes, and nothing else. It has no analytics, no telemetry and no advertising, and it sends nothing to the Veyso team. What happens to a recording after it reaches your server is decided by that install.",
+      ],
+    },
+    {
       heading: "If you run the software yourself",
       body: [
         "Self-hosted Veyso sends nothing to the Veyso team. It talks only to the AI providers you configure, with your own keys, and this policy does not apply to what you send them: their terms do. The footage stays on your machine.",
@@ -120,18 +127,6 @@ export const PRIVACY: Policy = {
 export const POLICIES: Policy[] = [PRIVACY];
 
 /**
- * The policy for a path, or null when the path is not one of ours.
- *
- * Here rather than beside the component that renders it: this is the whole of
- * the site's routing, it is a pure function of a string, and keeping it out of
- * a .tsx is what lets it be tested without a DOM.
- *
- * Slashes are stripped from both ends so that /privacy, /privacy/ and the bare
- * privacy all answer the same — nginx will serve index.html for all three, and
- * a trailing slash arriving from a link or a search result should not be the
- * difference between a document and the marketing page.
- */
-/**
  * The address without the file Pages may serve it from: `/privacy.html` and
  * `/index.html` are the same documents as `/privacy` and `/`.
  */
@@ -145,6 +140,18 @@ export function isHomePath(pathname: string): boolean {
   return normalizePath(pathname).replace(/\/+$/, "") === "";
 }
 
+/**
+ * The policy for a path, or null when the path is not one of ours.
+ *
+ * Here rather than beside the component that renders it: this is the whole of
+ * the site's routing, it is a pure function of a string, and keeping it out of
+ * a .tsx is what lets it be tested without a DOM.
+ *
+ * Slashes are stripped from both ends so that /privacy, /privacy/ and the bare
+ * privacy all answer the same — nginx will serve index.html for all three, and
+ * a trailing slash arriving from a link or a search result should not be the
+ * difference between a document and the marketing page.
+ */
 export function policyForPath(pathname: string): Policy | null {
   const slug = normalizePath(pathname).replace(/^\/+|\/+$/g, "");
   return POLICIES.find((policy) => policy.slug === slug) ?? null;

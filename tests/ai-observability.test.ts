@@ -7,10 +7,9 @@ import type * as AiObservability from "../packages/providers/src/ai-observabilit
  * Almost all of this is about what does *not* leave. For most products the
  * prompt is a reasonable thing to put in analytics; for this one the prompt is
  * the customer's recording — their transcript, the descriptions Gemini wrote
- * from their screen, the script it produced — and veyso.io/privacy tells
- * customers that PostHog records "product usage, not to identify individuals to
- * third parties", listing separately every provider that does see their
- * content.
+ * from their screen, the script it produced — and a self-hoster's privacy
+ * notice would say PostHog records product usage only, listing separately every
+ * provider that does see their content.
  *
  * So the default has to hold without anybody remembering it, which is what
  * these pin. The generated integration sent prompts and completions verbatim.

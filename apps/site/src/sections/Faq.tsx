@@ -8,11 +8,11 @@ import { useState } from "react";
 export const QUESTIONS: Array<[string, string]> = [
   [
     "Is it really free?",
-    "Yes. Veyso is open source under the MIT licence, and there is no paid tier. The AI providers it calls charge you directly, on your own keys, and each project shows an estimate of what it spent. With no keys it runs on mock providers, which costs nothing.",
+    "Yes. Veyso is open source under the MIT licence, and there is no paid tier. The AI providers it calls charge you directly, on your own keys, and each project shows an estimate of what it spent. To try it with no keys at all, set PROVIDERS=mock in .env and it runs on mock providers, which costs nothing.",
   ],
   [
     "What do I need to run it?",
-    "Docker, and a clone of the repository. FFmpeg, Chromium and Postgres all run in containers. To get real output rather than mock output, add keys for Anthropic (the script), OpenAI (transcription), ElevenLabs (narration) and Gemini (reading the screen). With no keys you can still walk the whole flow.",
+    "Docker, and a clone of the repository. FFmpeg, Chromium and Postgres all run in containers. A narrated video needs keys for OpenAI (transcription), Anthropic (the script) and ElevenLabs (narration, plus a narrator voice id); Gemini, which reads the screen, is optional. To walk the whole flow with no keys, set PROVIDERS=mock in .env.",
   ],
   [
     "What if it cuts something I needed?",
@@ -40,7 +40,7 @@ export const QUESTIONS: Array<[string, string]> = [
   ],
   [
     "How do I share it?",
-    "Download the MP4, or publish it. A published video gets its own page and an embed code for your site; the player switches language and starts in the viewer's own when the video has it. You can see views and how far people watched, ask for an email first if you want to, and unpublish it whenever you like.",
+    "Download the MP4, or publish it. A published video gets its own page and an embed code for your site; the player switches language and starts in the viewer's own when the video has it. You can see views and how far people watched, ask for an email first if you want to, and unpublish it whenever you like. Viewers have to be able to reach your Veyso, for example behind your own authenticating proxy or a VPN.",
   ],
   [
     "Who owns the finished video?",
