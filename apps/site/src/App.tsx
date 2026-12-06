@@ -12,7 +12,7 @@ import { Hero } from "./sections/Hero";
 import { Languages } from "./sections/Languages";
 import { LaunchFilms } from "./sections/LaunchFilms";
 import { Nav } from "./sections/Nav";
-import { Pricing } from "./sections/Pricing";
+import { RunItYourself } from "./sections/RunItYourself";
 import { Share } from "./sections/Share";
 import { Steps } from "./sections/Steps";
 import { Trust } from "./sections/Trust";
@@ -23,7 +23,7 @@ import { WorkedExample } from "./sections/WorkedExample";
  * The page, in the order a visitor meets it: the claim, the demo that proves
  * it, how it works, what else it does, the other things it makes — a launch
  * film, the same video in other languages, a link to send — one worked example, who it is for, where
- * the footage goes, the price, the objections, and the ask.
+ * the footage goes, how to run it yourself, the objections, and the ask.
  */
 export function App() {
   /**
@@ -77,7 +77,7 @@ export function App() {
         <WorkedExample />
         <WhoFor />
         <Trust />
-        <Pricing />
+        <RunItYourself />
         <Faq />
         <ClosingCta />
       </main>

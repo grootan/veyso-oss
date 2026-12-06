@@ -1,7 +1,7 @@
 import { useEffect, useMemo } from "react";
 import { useHeroCopy } from "../hooks/useVariant";
 import { CHROME_STORE_URL } from "@veyso/core";
-import { startUrl } from "../appUrl";
+import { REPO_URL } from "../links";
 
 /**
  * Splits a headline into its lead and the sentence that gets the accent block.
@@ -52,13 +52,13 @@ export function Hero() {
         <p className="hero__sub">{sub}</p>
 
         <div className="hero__cta">
-          <a className="btn btn--primary btn--lg" href={startUrl()} data-cta="hero">
-            {"Make my first demo"}
+          <a className="btn btn--primary btn--lg" href={REPO_URL} target="_blank" rel="noreferrer" data-cta="hero">
+            {"Get it on GitHub"}
           </a>
           {/* A button, not the text link this file's own principle 4 asks for.
               
               That principle is about secondary actions that go on reading —
-              "how it works", "see pricing" — which should not compete with the
+              "how it works", "run it yourself" — which should not compete with the
               one thing the page is asking for. This is not one of those. It is
               the second way in, it leaves for a different site, and as bare
               text beside a filled pill it read as a caption rather than as
@@ -78,7 +78,7 @@ export function Hero() {
           </a>
         </div>
 
-        <p className="hero__risk">{"Your first 3 videos are on us."}</p>
+        <p className="hero__risk">{"Free and open source under the MIT licence. It runs on your own machine."}</p>
       </div>
     </section>
   );

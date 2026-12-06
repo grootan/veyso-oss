@@ -1,4 +1,4 @@
-import { startUrl } from "../appUrl";
+import { QUICK_START, REPO_URL } from "../links";
 
 export function ClosingCta() {
   return (
@@ -6,12 +6,16 @@ export function ClosingCta() {
       <div className="close">
         <h2>{"You already have the recording."}</h2>
         <p className="lede">
-          {"Upload it and see what comes back. It takes less time than trimming the first thirty seconds by hand."}
+          {
+            "Run Veyso, upload it and see what comes back. It takes less time than trimming the first thirty seconds by hand."
+          }
         </p>
-        <a className="btn btn--primary btn--lg" href={startUrl()} data-cta="closing">
-          {"Make my first demo"}
+        <pre className="code" aria-label="Quick start">
+          <code>{QUICK_START.join("\n")}</code>
+        </pre>
+        <a className="btn btn--primary btn--lg" href={REPO_URL} target="_blank" rel="noreferrer" data-cta="closing">
+          {"Get it on GitHub"}
         </a>
-        <p style={{ fontSize: "var(--text-sm)", color: "var(--color-ink-4)" }}>{"Your first 3 videos are on us."}</p>
       </div>
     </section>
   );

@@ -76,7 +76,7 @@ export function BeforeAfter() {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) setWantPlay(false);
   }, []);
 
-  // Off screen, both stop. A demo playing behind the pricing section costs the
+  // Off screen, both stop. A demo playing behind the run-it-yourself section costs the
   // visitor battery and decodes two 1600×900 streams for nobody.
   const [inView, setInView] = useState(true);
   useEffect(() => {
