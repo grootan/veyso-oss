@@ -30,7 +30,7 @@ fi
 #    and is rewritten with the site's redesign.
 filtered=$(printf '%s\n' "$hits" | grep -vE \
   -e '^(CHANGELOG\.md|scripts/check-self-host\.sh):' \
-  -e '^tests/(web-open\.test\.tsx|open-mode\.test\.ts|no-billing-routes\.test\.ts|player-bundle\.test\.ts|launch-template\.test\.ts|launch-screen\.test\.ts):' \
+  -e '^tests/(web-open\.test\.tsx|open-mode\.test\.ts|no-billing-routes\.test\.ts|player-bundle\.test\.ts|launch-template\.test\.ts|launch-screen\.test\.ts|site-banned\.ts):' \
   -e '^(packages/core/src/brand-scrape\.ts|apps/api/src/routes/brand\.ts):' \
   -e '^apps/site/src/legal/' \
   || true)

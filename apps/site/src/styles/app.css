@@ -590,9 +590,6 @@ ol {
   text-transform: uppercase;
   color: var(--color-ink-3);
 }
-/* --color-accent is 2.89:1 on white — a fill colour, not a text colour. The
-   -text step is the one that clears 4.5:1. */
-
 .ba__note {
   font-size: var(--text-sm);
   color: var(--color-ink-3);

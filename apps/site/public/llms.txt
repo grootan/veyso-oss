@@ -39,7 +39,8 @@ made when you ask for it, on your own keys, and exports as its own MP4.
 ## Sharing
 
 A video can be published to its own page and embedded on any site with an
-iframe. The player has a language switch and starts in the viewer's browser
+iframe, for viewers who can reach the machine it runs on (behind your own
+authenticating proxy or VPN; by default it answers only its own machine). The player has a language switch and starts in the viewer's browser
 language when the video has it. The owner sees views, unique viewers and how
 far people watched, can ask viewers for an email before playing, and can
 unpublish at any time, which stops the page and every embed.

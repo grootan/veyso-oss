@@ -12,7 +12,7 @@ export const QUESTIONS: Array<[string, string]> = [
   ],
   [
     "What do I need to run it?",
-    "Docker, and a clone of the repository. FFmpeg, Chromium and Postgres all run in containers. To get real output rather than mock output, add keys for Anthropic (the script), OpenAI (transcription), ElevenLabs (narration) and Gemini (reading the screen); the Run it yourself section above lists them. With no keys you can still walk the whole flow.",
+    "Docker, and a clone of the repository. FFmpeg, Chromium and Postgres all run in containers. To get real output rather than mock output, add keys for Anthropic (the script), OpenAI (transcription), ElevenLabs (narration) and Gemini (reading the screen). With no keys you can still walk the whole flow.",
   ],
   [
     "What if it cuts something I needed?",
