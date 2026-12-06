@@ -1,5 +1,6 @@
 import { CookieBanner } from "./legal/CookieBanner";
 import { LegalPage } from "./legal/LegalPage";
+import { NotFound } from "./legal/NotFound";
 import { policyForPath } from "./legal/content";
 import { StructuredData } from "./seo/StructuredData";
 import { applyHead, headFor } from "./seo/head";
@@ -48,7 +49,12 @@ export function App() {
    * takes its snapshot from the DOM.
    */
   const pathname = window.location.pathname;
-  applyHead(headFor(pathname, policy));
+  // Anything that is neither the page nor a policy. GitHub Pages serves its
+  // 404.html for these, so the not-found page is a real response, not a guess.
+  const home = pathname.replace(/\/+$/, "") === "" || pathname === "/index.html";
+  const notFound = !policy && !home;
+  applyHead(headFor(pathname, policy, notFound));
+  if (notFound) return <NotFound />;
   if (policy) {
     return (
       <>

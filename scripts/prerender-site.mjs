@@ -131,9 +131,13 @@ const server = await serve(PORT);
 const browser = await chromium.launch({ executablePath: resolveChrome() });
 const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
 
+// `/404` is no page of the site, so the sitemap does not list it. GitHub Pages
+// serves `404.html` for every address it cannot find.
+const NOT_FOUND = "/404";
+
 let written = 0;
 try {
-  for (const route of routes()) {
+  for (const route of [...routes(), NOT_FOUND]) {
     await page.goto(`http://127.0.0.1:${PORT}${route}`, { waitUntil: "networkidle" });
 
     // Mounted, not merely loaded. `networkidle` says the requests finished; it

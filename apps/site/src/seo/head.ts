@@ -27,6 +27,8 @@ export interface PageHead {
   title: string;
   description: string;
   canonical: string;
+  /** Keep this page out of search indexes. Set for the not-found page. */
+  noindex?: boolean;
 }
 
 /**
@@ -36,7 +38,16 @@ export interface PageHead {
  * they are already the heading and the standfirst on the page itself, so a
  * search result that quotes them is quoting what the visitor will read.
  */
-export function headFor(pathname: string, policy: Policy | null): PageHead {
+export function headFor(pathname: string, policy: Policy | null, notFound = false): PageHead {
+  if (notFound) {
+    return {
+      title: "Page not found — Veyso",
+      description:
+        "There is no page at this address. Veyso is open source; the home page and the repository are one click away.",
+      canonical: canonicalFor(pathname),
+      noindex: true,
+    };
+  }
   if (!policy) {
     return { title: HOME_TITLE, description: HOME_DESCRIPTION, canonical: canonicalFor(pathname) };
   }
@@ -99,6 +110,7 @@ export function applyHead(head: PageHead): void {
   );
 
   meta("name", "description", head.description);
+  if (head.noindex) meta("name", "robots", "noindex");
   meta("property", "og:url", head.canonical);
   meta("property", "og:title", head.title);
   meta("property", "og:description", head.description);

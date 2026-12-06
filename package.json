@@ -30,7 +30,7 @@
     "extension:icons": "./scripts/build-icons.sh",
     "extension:promo": "node scripts/build-promo-tiles.mjs",
     "site:prerender": "node scripts/prerender-site.mjs",
-    "site:build": "pnpm --filter @veyso/site build && pnpm site:prerender",
+    "site:build": "pnpm --filter @veyso/site build && pnpm site:prerender && node scripts/site-config.mjs apps/site/dist",
     "brand:youtube": "node scripts/build-youtube-banner.mjs"
   },
   "devDependencies": {
