@@ -103,8 +103,8 @@ export const PRIVACY: Policy = {
     {
       heading: "The Veyso recorder for Chrome",
       body: [
-        "The recorder sends a recording only to the Veyso server address you save in its popup, and only when you press Stop. It reads which element you clicked, typed into or scrolled and a short label for it, taken from visible captions and attributes, and never what you type into a field. It runs only on the tab you choose.",
-        "It stores the server address and your microphone choice in your browser, and nothing else. It has no analytics, no telemetry and no advertising, and it sends nothing to the Veyso team. What happens to a recording after it reaches your server is decided by that install.",
+        "The recorder sends a recording only to the Veyso server address you save in its popup, and only when you press Stop. It reads which element you clicked, typed into or scrolled and a short label for it, taken from visible captions and attributes, and never what you type into a field. It records only the tab you choose, and does nothing until you start.",
+        "It stores the server address and your microphone choice in your browser, plus the state of a recording in progress until the browser closes, and nothing else. It has no analytics, no telemetry and no advertising, and it sends nothing to the Veyso team. What happens to a recording after it reaches your server is decided by that install.",
       ],
     },
     {
