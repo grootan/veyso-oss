@@ -1,12 +1,4 @@
-# veyso.io
-#
-# This file did not exist until now, and its absence was not quiet: nginx falls
-# through to index.html for anything it cannot serve, so a crawler asking for
-# crawl rules was handed the marketing page with `content-type: text/html`.
-# A real file wins, because `try_files $uri` finds it before the fallback.
-#
-# Everything on this host is public marketing. The application is a different
-# host, which this file says nothing about.
+# veyso.io: the project page, public.
 
 User-agent: *
 Allow: /

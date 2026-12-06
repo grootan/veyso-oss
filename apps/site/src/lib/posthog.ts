@@ -24,6 +24,7 @@ function start(): void {
 
   posthog.init(config.key, {
     api_host: config.host,
+    disable_session_recording: true,
     capture_exceptions: {
       capture_unhandled_errors: true,
       capture_unhandled_rejections: true,

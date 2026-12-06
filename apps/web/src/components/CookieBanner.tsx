@@ -5,12 +5,10 @@ import { analyticsConfig } from "../lib/config.js";
 /**
  * The portal's own cookie prompt.
  *
- * It has one because it has to. The marketing site asks the same question, but
- * the two are different origins when served from two hostnames — and
- * `localStorage` does not cross an
- * origin, subdomains included. An answer given on the site is not readable
- * here, and treating it as given would be asserting consent the browser never
- * reported.
+ * It has one because it has to. Analytics here is the self-hoster's own, and the
+ * answer lives in this origin's `localStorage`; an answer given on any other
+ * origin (the project page, say) is not readable here, and treating it as given
+ * would be asserting consent the browser never reported.
  *
  * Both answers are the same button, deliberately. A prompt whose accept is
  * filled and whose decline is grey small print has decided for you.
@@ -43,14 +41,6 @@ export const CookieBanner: React.FC = () => {
           {
             "We would like to count how the app is used, so we can see which parts help and which do not. Nothing is loaded until you say. "
           }
-          <a
-            className="whitespace-nowrap text-ink-100 underline"
-            href="https://veyso.io/cookies"
-            target="_blank"
-            rel="noreferrer"
-          >
-            {"What this means"}
-          </a>
         </p>
         <div className="ml-auto flex gap-2">
           {/* Variants, not bare `.btn` — which is layout only and renders as

@@ -21,8 +21,8 @@ so what you approve is what gets encoded.
 ## Quick start
 
 ```bash
-git clone <repository>
-cd veyso
+git clone https://github.com/grootan/veyso-oss
+cd veyso-oss
 cp .env.example .env
 docker compose up --build
 ```
@@ -39,10 +39,12 @@ get no CORS grant, and the API answers only to `localhost`-style hostnames unles
 you list yours in `ALLOWED_HOSTS` (see [SECURITY.md](SECURITY.md)).
 
 Nothing else to install — FFmpeg, Chromium and Postgres all run in containers.
-**No API keys are required to try it:** with the provider keys blank the
-pipeline runs on deterministic mock providers, so you can walk the entire flow
-before signing up for anything. Add keys to `.env` and restart to use the real
-ones.
+**To try it with no API keys,** set `PROVIDERS=mock` in `.env`: the pipeline
+then runs on deterministic mock providers, so you can walk the entire flow
+before signing up for anything. For real output, a narrated run needs
+`OPENAI_API_KEY`, `ANTHROPIC_API_KEY` and `ELEVENLABS_API_KEY` plus a narrator
+(`ELEVENLABS_VOICE_ID` or Settings); with any of them missing the run is
+refused. Add the keys to `.env` and restart.
 
 ### What you can do
 
@@ -59,9 +61,10 @@ ones.
 
 ## Providers
 
-Every external capability sits behind an interface, and each one falls back to a
-mock when its key is missing. A partial configuration degrades to something that
-still works rather than failing at the first step.
+Every external capability sits behind an interface. With `PROVIDERS=mock` they
+all run on deterministic mocks, which is how to try the flow with no keys. Without
+it, a narrated run needs the transcription, script and voice providers configured
+and is refused if one is missing, rather than filled with placeholder output.
 
 Keys and models are set in `.env` and nowhere else; the settings page holds only
 the brand kit and the default narrator. `.env.example` lists every variable with

@@ -2,14 +2,15 @@ import { QUICK_START, README_URL, SECURITY_URL } from "../links";
 
 /**
  * Which key does what, the same facts as the README's Providers table.
- * Nothing here is required to try it: without keys the app runs on mock
- * providers, which is enough to go through the whole flow.
+ * A narrated run needs OpenAI, Anthropic and ElevenLabs (plus a narrator
+ * voice id); Gemini is optional. To try the whole flow with no keys, set
+ * PROVIDERS=mock in .env.
  */
 const KEYS: Array<[string, string]> = [
-  ["Anthropic", "writes the script. Needed for real output."],
+  ["Anthropic", "writes the script."],
   ["OpenAI", "transcribes what you said."],
-  ["ElevenLabs", "narrates."],
-  ["Gemini", "reads the screen."],
+  ["ElevenLabs", "narrates, and needs a voice id (ELEVENLABS_VOICE_ID)."],
+  ["Gemini", "reads the screen, and is optional."],
 ];
 
 export function RunItYourself() {
@@ -20,7 +21,7 @@ export function RunItYourself() {
         {"Four commands and Docker. Then open http://localhost:8080."}
       </p>
 
-      <pre className="code" aria-label="Quick start" style={{ marginTop: "var(--space-xl)" }}>
+      <pre className="code" tabIndex={0} style={{ marginTop: "var(--space-xl)" }}>
         <code>{QUICK_START.join("\n")}</code>
       </pre>
 
@@ -34,7 +35,9 @@ export function RunItYourself() {
                 {name} {job}
               </span>
             ))}
-            {" With no keys it runs on mock providers, enough to try the whole flow."}
+            {
+              " A narrated video needs OpenAI, Anthropic and ElevenLabs. To try the whole flow with no keys, set PROVIDERS=mock in .env."
+            }
           </span>
         </li>
         <li>
