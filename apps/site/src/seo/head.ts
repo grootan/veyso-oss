@@ -20,8 +20,8 @@ import { canonicalFor } from "../siteOrigin";
 /** The homepage's, which is also the fallback in `index.html`. */
 export const HOME_TITLE = "Veyso — Product videos. Made in minutes.";
 export const HOME_DESCRIPTION =
-  "Upload a rough screen recording. Veyso cuts it, writes the script and narrates it. " +
-  "No recording? Start from your website. For SaaS teams with no video person.";
+  "Open-source, self-hosted. Give it a rough screen recording and it cuts it, writes the script and narrates it. " +
+  "No recording? Start from your website. Runs on your machine, on your own keys.";
 
 export interface PageHead {
   title: string;

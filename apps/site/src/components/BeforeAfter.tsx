@@ -207,10 +207,6 @@ export function BeforeAfter() {
           <dt className="ba__fact-k">What came back</dt>
           <dd className="ba__fact-v tnum">0:38</dd>
         </div>
-        <div className="ba__fact ba__fact--cost">
-          <dt className="ba__fact-k">What it cost to make</dt>
-          <dd className="ba__fact-v tnum">Under $1</dd>
-        </div>
       </dl>
 
       <figcaption className="ba__note" id="ba-cap">

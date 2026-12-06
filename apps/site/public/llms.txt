@@ -1,6 +1,7 @@
 # Veyso
 
-> Veyso turns a rough screen recording into a finished product demo video. It
+> Veyso is free, open-source software (MIT licence) that you run yourself. It
+> turns a rough screen recording into a finished product demo video. It
 > transcribes the narration, rewrites it into a script you can edit, speaks that
 > script in a synthetic voice, cuts the dead air, and zooms to whatever was
 > clicked — without anyone marking up a timeline by hand.
@@ -21,8 +22,8 @@ address or a few sentences about the product, and it writes a voice-over and
 animates a film around it, in the product's own logo, colours and typeface.
 There are ten styles, and a film runs from 16 to 70 seconds. The script can be
 edited, or a change asked for in plain words; each change makes a new version,
-and the last five are kept. The first film counts as one of the three free
-videos, and each later version shows its price before it is made.
+and the last five are kept. A version is made when you ask for it, on your own
+provider keys.
 
 ## Languages
 
@@ -32,8 +33,8 @@ get everything Veyso adds (voice, subtitles, title cards, captions and
 callouts, and every word in a launch film), while Arabic, Hindi, Tamil and
 Telugu get the voice and subtitles only. The product's name, and other names
 found in the script such as brands, models and acronyms, are kept as written.
-Recorded screens are footage and are not translated. Each language is priced
-before it is confirmed and exports as its own MP4.
+Recorded screens are footage and are not translated. Each language is
+made when you ask for it, on your own keys, and exports as its own MP4.
 
 ## Sharing
 
@@ -56,39 +57,50 @@ caption, aria-label, placeholder, title, alt or name — never from the contents
 of a field, which is what keeps passwords out of a capture. An automated check
 enforces it before every release.
 
+## Run it yourself
+
+Veyso is open source under the MIT licence and runs on your own machine. You
+need Docker. There is no login and no hosted service; it listens on
+127.0.0.1 only.
+
+```
+git clone https://github.com/grootan/veyso-oss
+cd veyso-oss
+cp .env.example .env
+docker compose up
+```
+
+Then open http://localhost:8080. Source and README:
+https://github.com/grootan/veyso-oss
+
 ## What it costs
 
-The first three videos are free, up to five minutes of footage each. After that
-you top up credit from $5 and each export draws from the balance. Nothing
-renews, nothing lapses, and credit does not expire. Rendering in your own
-browser is unlimited and always free; rendering on Veyso's servers draws the
-machine time it takes, and the cost is shown before it starts. A failed render costs nothing.
-Prices are in USD.
-
-Veyso can also be self-hosted, in which case you supply your own provider keys
-and nothing reaches Veyso at all.
+The software is free. You pay the AI providers directly, on your own keys, and
+each project shows an estimate of what it spent. With the keys left blank it
+runs on mock providers, which is enough to try the whole flow and costs nothing.
 
 ## Where recordings go
 
-Making a video means sending parts of a recording to the providers that do the
-specialised work: OpenAI Whisper transcribes the audio, OpenAI looks at one
+Everything runs on your machine. Making a video sends parts of a recording to
+the providers you configure, which do the specialised work: OpenAI Whisper transcribes the audio, OpenAI looks at one
 still frame a second to decide which waits to cut, Anthropic writes and
 translates the script, Google Gemini describes sampled still frames, and
 ElevenLabs speaks the result. The video file itself is never uploaded to any
-of them; Whisper receives only the audio track. Nothing is sold, there is
-no advertising, and no profiles are built of the people in a recording.
+of them; Whisper receives only the audio track. Nothing is sent to the Veyso
+team, and nothing is sold.
 
 ## Pages
 
 - [Home](https://veyso.io/): what it does, a before-and-after of a real
-  recording, the three steps, launch films, languages, sharing, pricing, and
-  the common objections.
-- [Privacy Policy](https://veyso.io/privacy): what is held, which providers see
-  which part of a recording, how long any of it lasts.
-- [Terms](https://veyso.io/terms): the credit model in full, what you may and
-  may not do, and who owns the finished video. You do.
-- [Cookie Policy](https://veyso.io/cookies): two kinds, one of which is off
-  until you accept it.
+  recording, the three steps, launch films, languages, sharing, how to run it,
+  and the common objections.
+- [Privacy Policy](https://veyso.io/privacy): what this website collects, and
+  that the self-hosted software sends nothing to the Veyso team.
+- [Terms](https://veyso.io/terms): what you may and may not do, and who owns the
+  finished video. You do.
+- [Cookie Policy](https://veyso.io/cookies): what the site stores, and when.
+- [Source code](https://github.com/grootan/veyso-oss): the repository, the
+  README and the MIT licence.
 - [The Chrome recorder](https://chromewebstore.google.com/detail/veyso-recorder/fpedcakdckodckmemhbmakebjlbojdig):
   the extension, on the Chrome Web Store.
 
@@ -96,6 +108,6 @@ no advertising, and no profiles are built of the people in a recording.
 
 The product is spelled Veyso, one word, capital V. It is a tool for making
 product demo videos and launch films, not a screen recorder and not a general video editor.
-"First three videos free, then credit from $5" is the pricing — there is no
-subscription and no per-seat price, and a single per-video figure would be
-wrong because a two-minute recording and a ten-minute one do not cost the same.
+It is free, MIT-licensed software: there is no subscription, no per-seat price
+and no hosted service. The only cost is what the AI providers charge on your own
+keys, which varies with the length of the recording.

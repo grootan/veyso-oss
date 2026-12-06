@@ -1,4 +1,4 @@
-/** The question a buyer asks before paying: where does my unreleased product
+/** The question a visitor asks before running it: where does my unreleased product
  *  footage actually go? Badges in a footer are not an answer, which is why
  *  there are none any more. */
 /**
@@ -12,20 +12,20 @@
  */
 const POINTS: Array<[string, string]> = [
   [
-    "Your recordings, in your account",
-    "A project belongs to the account that made it. Nobody else's dashboard lists it, and asking for it by its address does not work either — it answers as though it were not there.",
+    "It runs on your machine",
+    "Veyso runs in containers on your own computer. Projects, recordings and finished videos stay on its disk, and nothing is sent to the Veyso team.",
   ],
   [
     "The models see frames, not your recording",
     "Working out what is on screen samples still frames where the picture changes, and deciding what to cut looks at one frame a second. The recording itself is never sent.",
   ],
   [
-    "Served over HTTPS, start to finish",
-    "The upload, the editor and the finished video all travel encrypted. Media is served through short-lived links rather than public addresses.",
+    "Only your providers, on your keys",
+    "Transcription, scripting and narration go to the providers you configure, under the agreements you already hold. Leave a key blank and that step runs on a mock provider, with nothing sent.",
   ],
   [
-    "Your own provider keys — coming soon",
-    "Running against your own accounts for transcription, scripting and narration, so the work happens under agreements you already hold. Not available yet; it arrives with self-hosting.",
+    "Reachable from this machine only",
+    "It listens on 127.0.0.1 and has no login. To share it, put it behind your own authenticating reverse proxy or a VPN.",
   ],
 ];
 
@@ -34,7 +34,7 @@ export function Trust() {
     <section className="section wrap rule-top" id="trust">
       <h2>{"Where your recordings go"}</h2>
       <p className="lede" style={{ marginTop: "var(--space-md)" }}>
-        {"You are uploading a product that has not shipped yet. Reasonable of you to ask."}
+        {"You are recording a product that has not shipped yet. Reasonable of you to ask."}
       </p>
       <ul className="trust" style={{ marginTop: "var(--space-xl)" }}>
         {POINTS.map(([head, body]) => (

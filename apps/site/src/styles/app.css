@@ -592,12 +592,6 @@ ol {
 }
 /* --color-accent is 2.89:1 on white — a fill colour, not a text colour. The
    -text step is the one that clears 4.5:1. */
-.ba__fact--cost .ba__fact-v {
-  color: var(--color-accent-text);
-}
-.ba__fact--cost .ba__fact-k {
-  color: var(--color-ink-2);
-}
 
 .ba__note {
   font-size: var(--text-sm);

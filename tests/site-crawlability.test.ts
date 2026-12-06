@@ -235,16 +235,11 @@ describe("structured data", () => {
     expect(faq.mainEntity.map((entry) => entry.name)).toEqual(QUESTIONS.map(([question]) => question));
   });
 
-  it("states the pricing the pricing section states, and no figure it does not", () => {
-    const app = graphFor("/").find((node) => node["@type"] === "SoftwareApplication") as {
-      offers: Array<Record<string, unknown>>;
-    };
-    expect(app.offers).toHaveLength(2);
-    expect(app.offers[0].price).toBe("0");
-    // Deliberately a minimum, not a price per video: the site is explicit that a
-    // two-minute recording and a ten-minute one do not cost the same, so a
-    // single figure here would be one we invented for a schema's benefit.
-    expect(app.offers[1]).not.toHaveProperty("price");
-    expect((app.offers[1].priceSpecification as { minPrice: string }).minPrice).toBe("5");
+  it("describes free, open-source software rather than a priced service", () => {
+    const app = graphFor("/").find((n) => n["@type"] === "SoftwareApplication") as Record<string, unknown>;
+    expect(JSON.stringify(app)).not.toMatch(/minPrice|Credit/);
+    expect(app.license).toBe("https://opensource.org/licenses/MIT");
+    expect(app.codeRepository ?? app.sameAs).toContain("https://github.com/grootan/veyso-oss");
+    expect((app.offers as { price: string }).price).toBe("0");
   });
 });

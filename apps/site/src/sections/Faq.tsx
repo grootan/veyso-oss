@@ -7,6 +7,14 @@ import { useState } from "react";
  */
 export const QUESTIONS: Array<[string, string]> = [
   [
+    "Is it really free?",
+    "Yes. Veyso is open source under the MIT licence, and there is no paid tier. The AI providers it calls charge you directly, on your own keys, and each project shows an estimate of what it spent. With no keys it runs on mock providers, which costs nothing.",
+  ],
+  [
+    "What do I need to run it?",
+    "Docker, and a clone of the repository. FFmpeg, Chromium and Postgres all run in containers. To get real output rather than mock output, add keys for Anthropic (the script), OpenAI (transcription), ElevenLabs (narration) and Gemini (reading the screen); the Run it yourself section above lists them. With no keys you can still walk the whole flow.",
+  ],
+  [
     "What if it cuts something I needed?",
     "It removes dead air, mis-clicks and sections you covered twice — the parts nobody watches. When Veyso narrates, it also looks at the screen a second at a time, so a wait you talked over goes too. Nothing is decided behind your back: every cut is laid out scene by scene before it is applied, and you can nudge a window, pin a stretch so it is never dropped, or keep a whole scene. The original recording is never altered, so the worst case is asking for the cut again.",
   ],
