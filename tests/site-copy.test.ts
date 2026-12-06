@@ -10,7 +10,6 @@ describe("site copy", () => {
     const skip = (path: string) =>
       path.includes("node_modules") ||
       path.startsWith(join(site, "dist")) ||
-      path.startsWith(join(site, "src", "legal")) ||
       path === join(site, "public", "config.js");
     const offending = offendingLines(
       [join(site, "src"), join(site, "public"), join(site, "index.html")].filter(Boolean),

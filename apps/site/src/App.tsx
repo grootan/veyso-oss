@@ -27,12 +27,12 @@ import { WorkedExample } from "./sections/WorkedExample";
  */
 export function App() {
   /**
-   * Three documents beside the page, without a router.
+   * One document beside the page, without a router.
    *
    * nginx already falls through to index.html for any path it cannot serve, so
    * a policy is a path this reads rather than a file to build. One comparison
    * is the whole of it; pulling in a routing library to answer a question with
-   * four possible answers would cost more than it decides.
+   * two possible answers would cost more than it decides.
    *
    * Read once at render: these are real navigations, not in-page links, so
    * there is no history to listen to.

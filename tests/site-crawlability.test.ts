@@ -133,7 +133,7 @@ describe("canonicalFor", () => {
     // page tells a search engine the policies are duplicates and should be
     // dropped. A wrong canonical is worse than none.
     expect(canonicalFor("/privacy")).toBe("https://veyso.io/privacy");
-    expect(canonicalFor("/terms")).toBe("https://veyso.io/terms");
+    expect(canonicalFor("/privacy/")).toBe("https://veyso.io/privacy");
   });
 
   it("gives one address to the slashed and unslashed forms", () => {
@@ -163,8 +163,8 @@ describe("llms.txt", () => {
 
 describe("per-page head", () => {
   it("gives each policy its own title and description", () => {
-    // All four addresses answered with one head until now: same title, same
-    // description, which to a search engine is one page served four times.
+    // Both addresses answered with one head until now: same title, same
+    // description, which to a search engine is one page served twice.
     const titles = new Set<string>();
     const descriptions = new Set<string>();
 

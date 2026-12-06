@@ -1,8 +1,12 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { bannerWanted, CookieBanner } from "../apps/site/src/legal/CookieBanner.js";
 import {
   COMPANY,
   LAST_UPDATED,
   POLICIES,
+  PRIVACY,
   SITE_VERSION,
   SUPPORT_EMAIL,
   policyForPath,
@@ -10,7 +14,7 @@ import {
 import { analyticsAllowed, consent, onConsentChange, setConsent } from "@veyso/core";
 
 /**
- * The three policies, and the consent that gates analytics.
+ * The one policy, and the consent that gates analytics.
  *
  * Two different things are worth pinning here. The routing, because it is the
  * whole of the site's routing and a typo in it serves the marketing page to
@@ -20,10 +24,11 @@ import { analyticsAllowed, consent, onConsentChange, setConsent } from "@veyso/c
  * identical to analytics loaded after it.
  */
 describe("finding a policy from the path", () => {
-  it("answers for each of the three", () => {
+  it("has one policy, privacy, for the website alone", () => {
+    expect(POLICIES.map((p) => p.slug)).toEqual(["privacy"]);
     expect(policyForPath("/privacy")?.slug).toBe("privacy");
-    expect(policyForPath("/terms")?.slug).toBe("terms");
-    expect(policyForPath("/cookies")?.slug).toBe("cookies");
+    expect(policyForPath("/terms")).toBeNull();
+    expect(policyForPath("/cookies")).toBeNull();
   });
 
   it("does not care about a trailing slash", () => {
@@ -68,19 +73,17 @@ describe("what the policies say", () => {
    * than something that slips in, and removing them all breaks this test in the
    * one way that is worth breaking.
    */
-  it("has exactly the three gaps we know about", () => {
+  it("has exactly the gaps we know about", () => {
     const gaps = POLICIES.flatMap((policy) =>
       policy.clauses.flatMap((clause) =>
         clause.body.filter((line) => line.includes("TO CONFIRM")).map((line) => `${policy.slug}: ${line.slice(-60)}`),
       ),
     );
 
-    // Registered office (in the shared contact clause, so once per policy) and
-    // the supervisory authority, and the governing law.
-    expect(gaps).toHaveLength(5);
-    expect(gaps.filter((g) => g.includes("Registered office"))).toHaveLength(3);
+    // Registered office, and the supervisory authority.
+    expect(gaps).toHaveLength(2);
+    expect(gaps.filter((g) => g.includes("Registered office"))).toHaveLength(1);
     expect(gaps.some((g) => g.includes("Supervisory authority"))).toBe(true);
-    expect(gaps.some((g) => g.includes("Governing law"))).toBe(true);
   });
 
   it("carries a date and a version that the footer can show", () => {
@@ -95,6 +98,42 @@ describe("what the policies say", () => {
         expect(filled, `${policy.slug} / ${clause.heading} is an empty heading`).toBe(true);
       }
     }
+  });
+});
+
+describe("the privacy page", () => {
+  it("says the self-hosted software sends nothing to the Veyso team", () => {
+    const text = JSON.stringify(PRIVACY);
+    expect(text).toMatch(/GitHub Pages/);
+    expect(text).toMatch(/sends nothing to the Veyso team/);
+    expect(text).not.toMatch(/PropelAuth|Stripe|Fly\.io|Tigris|credit|account/i);
+  });
+});
+
+describe("the cookie banner", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  const held = () => {
+    const m = new Map<string, string>();
+    return { getItem: (k: string) => m.get(k) ?? null, setItem: (k: string, v: string) => void m.set(k, v) };
+  };
+
+  it("shows no banner when no analytics key is configured", () => {
+    for (const cfg of [undefined, { posthogKey: "" }, { posthogKey: "${VEYSO_POSTHOG_KEY}", posthogHost: "x" }]) {
+      vi.stubGlobal("window", { localStorage: held(), VEYSO_SITE_CONFIG: cfg });
+      expect(bannerWanted()).toBe(false);
+      expect(renderToStaticMarkup(createElement(CookieBanner))).toBe("");
+    }
+  });
+
+  it("asks only when a key is configured and nobody has answered", () => {
+    const config = { posthogKey: "phc_x", posthogHost: "https://eu.i.posthog.com" };
+    vi.stubGlobal("window", { localStorage: held(), VEYSO_SITE_CONFIG: config });
+    expect(bannerWanted()).toBe(true);
+    setConsent("declined");
+    expect(bannerWanted()).toBe(false);
   });
 });
 

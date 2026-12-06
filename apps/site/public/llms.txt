@@ -97,9 +97,6 @@ team, and nothing is sold.
   and the common objections.
 - [Privacy Policy](https://veyso.io/privacy): what this website collects, and
   that the self-hosted software sends nothing to the Veyso team.
-- [Terms](https://veyso.io/terms): what you may and may not do, and who owns the
-  finished video. You do.
-- [Cookie Policy](https://veyso.io/cookies): what the site stores, and when.
 - [Source code](https://github.com/grootan/veyso-oss): the repository, the
   README and the MIT licence.
 - [The Chrome recorder](https://chromewebstore.google.com/detail/veyso-recorder/fpedcakdckodckmemhbmakebjlbojdig):

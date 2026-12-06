@@ -4,11 +4,11 @@ import { canonicalFor } from "../siteOrigin";
 /**
  * The title, the description and the canonical, per page.
  *
- * All four addresses used to answer with one head: `/`, `/privacy`, `/terms`
- * and `/cookies` every one of them titled "Veyso — Product videos. Made in
+ * Both addresses used to answer with one head: `/` and `/privacy`
+ * both titled "Veyso — Product videos. Made in
  * minutes." with the same description. To a search engine that is one page
- * served four times, and the three it cannot tell apart are the three nothing
- * links to prominently.
+ * served twice, and the one it cannot tell apart is the one nothing links to
+ * prominently.
  *
  * Written into the DOM rather than held in state, because there is no state to
  * hold: these are real navigations, so the document is replaced whenever the
